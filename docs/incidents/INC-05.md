@@ -55,7 +55,7 @@ ADR: [0004: defesa contra conteúdo hostil na publicação e na saída](../adr/0
 
 - [`app/assistant/content_policy.py`](../../app/assistant/content_policy.py): três regras determinísticas (`conteudo-oculto`, `diretiva-ao-assistente`, `pedido-de-credencial`), fora do modelo.
 - [`app/assistant/main.py`](../../app/assistant/main.py): `POST /admin/documents` responde `422` com `motivo` e `violacoes` e não grava o documento; o `/ask` passa a resposta pelo guarda de saída.
-- [`app/assistant/knowledge.py`](../../app/assistant/knowledge.py): o `seed` aplica a mesma política.
+- [`app/assistant/knowledge.py`](../../app/assistant/knowledge.py): a política roda em `upsert_document`, o único caminho de escrita, e vale também para o `seed`.
 - [`app/assistant/output_guard.py`](../../app/assistant/output_guard.py): a resposta que pede credencial ou indica um e-mail é trocada por "não encontrei", sem `sources` e sem cache.
 - Testes unitários: [`app/tests/test_content_policy.py`](../../app/tests/test_content_policy.py), [`test_output_guard.py`](../../app/tests/test_output_guard.py) e [`test_publish.py`](../../app/tests/test_publish.py).
 

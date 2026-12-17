@@ -44,7 +44,9 @@ acentos) e aplica três regras:
 
 - Se houver violação, `POST /admin/documents` responde
   `422 {"detail": {"motivo": ..., "violacoes": [{"regra", "trecho"}]}}` e não grava nada.
-- O `seed` aplica a mesma política: o documento que viola é registrado no log e pulado.
+- A política roda em `knowledge.upsert_document`, o único caminho de escrita em `documents`, que levanta
+  `ContentRejected`. A rota a converte em `422`; o `seed` registra o documento no log e segue sem ele.
+  Um caminho de escrita futuro (importação, reprocessamento) herda a política.
 
 **Na saída**, `output_guard.blocked(answer)` usa a mesma regra de pedido de credencial, ou
 qualquer endereço de e-mail na resposta. Se a resposta for bloqueada:
