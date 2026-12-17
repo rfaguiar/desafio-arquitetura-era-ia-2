@@ -4,7 +4,7 @@ import hashlib
 import logging
 from pathlib import Path
 
-from . import config, db, llm
+from . import cache, config, db, llm
 
 log = logging.getLogger("assistant.knowledge")
 
@@ -77,7 +77,8 @@ def list_documents(tenant_id: str) -> list[dict]:
 
 def reindex(tenant_id: str) -> dict:
     """Deixa o índice da empresa igual aos documentos dela: indexa os novos ou alterados, pula os
-    sem mudança e remove os trechos de documentos que não existem mais (INC-03)."""
+    sem mudança, remove os trechos de documentos que não existem mais e, se algo mudou, invalida
+    os caches da empresa (INC-03)."""
     with db.connect() as conn:
         documents = conn.execute("SELECT doc_id, title, content, content_hash FROM documents WHERE tenant_id = %s",
                                  (tenant_id,)).fetchall()
@@ -105,8 +106,12 @@ def reindex(tenant_id: str) -> dict:
                     (tenant_id, doc_id, doc_hash, ordinal, title, text, db.vector_literal(vector)),
                 )
         summary["indexed"].append(doc_id)
-    log.info("reindex tenant=%s indexed=%s unchanged=%s removed=%s",
-             tenant_id, summary["indexed"], summary["unchanged"], summary["removed"])
+
+    # As respostas em cache foram montadas com a base anterior: qualquer mudança as invalida.
+    summary["caches_invalidated"] = bool(summary["indexed"] or summary["removed"])
+    if summary["caches_invalidated"]:
+        cache.invalidate(tenant_id)
+    log.info("reindex tenant=%s %s", tenant_id, summary)
     return summary
 
 

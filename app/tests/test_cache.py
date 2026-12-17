@@ -41,6 +41,12 @@ class TenantScopedCacheTest(unittest.TestCase):
         self.assertIn("tenant_id", sql)
         self.assertEqual(params[0], "estrela")
 
+    def test_invalidate_clears_both_caches_of_the_tenant_only(self):
+        calls = self._calls(cache.invalidate, "boreal")
+        self.assertEqual([sql for sql, _ in calls],
+                         ["DELETE FROM answer_cache WHERE tenant_id = %s", "DELETE FROM semantic_cache WHERE tenant_id = %s"])
+        self.assertEqual([params for _, params in calls], [("boreal",), ("boreal",)])
+
 
 if __name__ == "__main__":
     unittest.main()
