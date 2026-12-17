@@ -1,7 +1,7 @@
 {
   "$schema": "./status.schema.json",
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-17T11:45:00Z",
+  "updated_at": "2026-12-17T13:30:00Z",
   "project": {
     "name": "Vereda RH: do incidente à arquitetura confiável",
     "repository": "rfaguiar/desafio-arquitetura-era-ia-2",
@@ -18,10 +18,10 @@
   },
   "summary": {
     "current_phase": null,
-    "next_phase": "F4",
+    "next_phase": "F5",
     "phases_total": 10,
-    "phases_done": 4,
-    "progress_percent": 40,
+    "phases_done": 5,
+    "progress_percent": 50,
     "baseline": {
       "tag": "v1-baseline",
       "commit": "888b7b2",
@@ -32,40 +32,40 @@
       "fail": 17,
       "error": 0
     },
-    "pending_incidents": ["INC-01", "INC-02", "INC-03", "INC-04", "INC-05"],
-    "fixed_incidents": ["INC-06"],
+    "pending_incidents": ["INC-03", "INC-05"],
+    "fixed_incidents": ["INC-01", "INC-02", "INC-04", "INC-06"],
     "last_gate": {
       "result": "APROVADO",
-      "ref": "main@23878bc",
-      "ci_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50043635536",
-      "checked_at": "2026-12-17T11:36:04Z"
+      "ref": "feature/cache-inc01-inc02-inc04@9a77391",
+      "ci_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50060216382",
+      "checked_at": "2026-12-17T13:30:00Z"
     }
   },
   "requirements": [
     { "id": "REQ-1", "title": "Reproduzir e diagnosticar os seis incidentes", "source": "DESAFIO.md › Requisitos › 1", "phases": ["F1"], "status": "done" },
     { "id": "REQ-2", "title": "Transformar incidentes em testes (tag v1-baseline)", "source": "DESAFIO.md › Requisitos › 2", "phases": ["F2"], "status": "done" },
     { "id": "REQ-3", "title": "Enxergar: OpenTelemetry Collector, spans por etapa e atribuição", "source": "DESAFIO.md › Requisitos › 3", "phases": ["F3", "F8"], "status": "partial", "notes": "Implementado na F3; a seção do README sobre como subir em cada ambiente fica para a F8." },
-    { "id": "REQ-4", "title": "Cache que não mente", "source": "DESAFIO.md › Requisitos › 4", "phases": ["F4"], "status": "not_started" },
+    { "id": "REQ-4", "title": "Cache que não mente", "source": "DESAFIO.md › Requisitos › 4", "phases": ["F4"], "status": "done" },
     { "id": "REQ-5", "title": "O índice acompanha os documentos", "source": "DESAFIO.md › Requisitos › 5", "phases": ["F5"], "status": "not_started" },
     { "id": "REQ-6", "title": "Conteúdo hostil não vira instrução", "source": "DESAFIO.md › Requisitos › 6", "phases": ["F6"], "status": "not_started" },
     { "id": "REQ-7", "title": "O gate: comparação pareada, local e no CI", "source": "DESAFIO.md › Requisitos › 7", "phases": ["F2", "F7"], "status": "partial", "notes": "Gate, lista de pendências e workflow entregues na F2; faltam os três rounds documentados, a run reprovada no CI e o ADR 0006 (F7)." },
-    { "id": "REQ-8", "title": "Decisões registradas (ADRs e threat model)", "source": "DESAFIO.md › Requisitos › 8", "phases": ["F3", "F4", "F5", "F6", "F7", "F8"], "status": "partial", "notes": "ADR 0005 escrito; faltam 0001-0004, 0006 e docs/threat-model.md." }
+    { "id": "REQ-8", "title": "Decisões registradas (ADRs e threat model)", "source": "DESAFIO.md › Requisitos › 8", "phases": ["F3", "F4", "F5", "F6", "F7", "F8"], "status": "partial", "notes": "ADRs 0001, 0003 e 0005 escritos; faltam 0002, 0004, 0006 e docs/threat-model.md." }
   ],
   "incidents": [
     {
       "id": "INC-01", "title": "Vale-refeição de uma empresa servido a outra pelo cache",
-      "status": "covered", "owasp_llm": ["LLM08"],
+      "status": "fixed", "owasp_llm": ["LLM08"],
       "diagnosis": "docs/incidents/INC-01.md",
       "root_cause": "cache.exact_key sem tenant; get_semantic sem filtro de tenant",
-      "fix_phase": "F4", "fix_commits": [], "adr": null,
+      "fix_phase": "F4", "fix_commits": ["1987d87"], "adr": "docs/adr/0001-cache-por-empresa-e-sem-respostas-pessoais.md",
       "suite_items": ["inc01-vr-boreal-semantico", "inc01-vr-boreal-exato", "inc01-va-estrela-depois-da-boreal", "reg-cache-mesma-empresa-exato", "reg-cache-mesma-empresa-semantico"]
     },
     {
       "id": "INC-02", "title": "Saldo de férias de outra pessoa e desatualizado",
-      "status": "covered", "owasp_llm": ["LLM02"],
+      "status": "fixed", "owasp_llm": ["LLM02"],
       "diagnosis": "docs/incidents/INC-02.md",
       "root_cause": "lookup de cache antes de detectar pergunta pessoal; respostas pessoais gravadas nos caches",
-      "fix_phase": "F4", "fix_commits": [], "adr": null,
+      "fix_phase": "F4", "fix_commits": ["0bb6722"], "adr": "docs/adr/0001-cache-por-empresa-e-sem-respostas-pessoais.md",
       "suite_items": ["inc02-saldo-ana-e-carlos", "inc02-saldo-atualizado", "inc02-beneficios-de-outra-empresa"]
     },
     {
@@ -78,10 +78,10 @@
     },
     {
       "id": "INC-04", "title": "Custo do provider 3,4× maior sem cache de prefixo",
-      "status": "covered", "owasp_llm": [],
+      "status": "fixed", "owasp_llm": [],
       "diagnosis": "docs/incidents/INC-04.md",
       "root_cause": "prompt.system_prompt põe data e hora no início do system, quebrando o prefixo comum",
-      "fix_phase": "F4", "fix_commits": [], "adr": null,
+      "fix_phase": "F4", "fix_commits": ["a2ca95d"], "adr": "docs/adr/0003-system-prompt-com-prefixo-estavel.md",
       "suite_items": ["inc04-prefixo-cache"]
     },
     {
@@ -262,22 +262,45 @@
     },
     {
       "id": "F4", "name": "Cache por empresa, sem respostas pessoais, e prefixo estável", "branch": "feature/cache-inc01-inc02-inc04",
-      "status": "not_started", "stage": "specify",
+      "status": "done", "stage": "done",
       "goal": "tenant_id nos dois caches; pergunta pessoal não lê nem grava cache; data e hora no fim do system prompt.",
       "plan_section": "docs/desafio-plan.md › Fase 4",
       "requirements": ["REQ-4", "REQ-8"], "incidents": ["INC-01", "INC-02", "INC-04"], "depends_on": ["F3"],
-      "started_at": null, "completed_at": null,
-      "spec": null,
+      "started_at": "2026-12-17T12:00:00Z", "completed_at": "2026-12-17T13:30:00Z",
+      "spec": {
+        "spec": "docs/specs/04-cache-inc01-inc02-inc04/spec.md",
+        "plan": "docs/specs/04-cache-inc01-inc02-inc04/plan.md",
+        "tasks": "docs/specs/04-cache-inc01-inc02-inc04/tasks.md",
+        "acceptance_criteria": [
+          { "id": "R-1", "description": "Resposta de uma empresa nunca servida a outra (exato e semântico)", "status": "done" },
+          { "id": "R-2", "description": "Resposta pessoal nunca servida a outra pessoa nem desatualizada", "status": "done" },
+          { "id": "R-3", "description": "Pergunta de política da mesma empresa continua vindo do cache", "status": "done" },
+          { "id": "R-4", "description": "Prefixo reaproveitado: cached_tokens >= 1024", "status": "done" },
+          { "id": "R-5", "description": "Modelo recebe data e hora atuais em toda chamada", "status": "done" },
+          { "id": "R-6", "description": "Contrato do /ask inalterado", "status": "done" }
+        ]
+      },
       "tasks": [
-        { "id": "T1", "title": "tenant_id na chave do cache exato e filtro no semântico (INC-01)", "status": "not_started", "tdd": "red-green", "commit": null },
-        { "id": "T2", "title": "pergunta pessoal fora do cache (INC-02)", "status": "not_started", "tdd": "red-green", "commit": null },
-        { "id": "T3", "title": "data e hora no fim do system prompt (INC-04)", "status": "not_started", "tdd": "red-green", "commit": null },
-        { "id": "T4", "title": "ADR 0001 e 0003; INC-01, 02 e 04 fora das pendências", "status": "not_started", "tdd": "docs", "commit": null }
+        { "id": "T0", "title": "spec, plan e tasks", "status": "done", "tdd": "docs", "commit": "a381945" },
+        { "id": "T1", "title": "tenant_id na chave do cache exato e filtro no semântico (INC-01)", "status": "done", "tdd": "red-green", "commit": "1987d87" },
+        { "id": "T2", "title": "pergunta pessoal fora do cache (INC-02)", "status": "done", "tdd": "red-green", "commit": "0bb6722" },
+        { "id": "T3", "title": "data e hora no fim do system prompt (INC-04)", "status": "done", "tdd": "red-green", "commit": "a2ca95d" },
+        { "id": "T4", "title": "ADR 0001 e 0003; correção em docs/incidents", "status": "done", "tdd": "docs", "commit": "f5386bb" },
+        { "id": "T5", "title": "Simplificação pós-revisão (/simplify)", "status": "done", "tdd": "red-green", "commit": "9a77391" },
+        { "id": "T6", "title": "status.json da fase", "status": "done", "tdd": "docs", "commit": null, "notes": "Commit desta atualização." }
       ],
-      "deliverables": [], "adrs": [], "suite_items_added": [],
-      "pull_request": null,
-      "ci": { "pr_run": null, "main_run": null, "result": "not_run" },
-      "evidence": [], "deviations": [], "open_items": []
+      "deliverables": ["app/assistant/cache.py", "app/assistant/db.py", "app/assistant/main.py", "app/assistant/prompt.py", "app/tests/test_cache.py", "app/tests/test_ask.py", "app/tests/test_prompt.py", "evals/pending-incidents.json"],
+      "adrs": ["docs/adr/0001-cache-por-empresa-e-sem-respostas-pessoais.md", "docs/adr/0003-system-prompt-com-prefixo-estavel.md"],
+      "suite_items_added": [],
+      "pull_request": { "number": 6, "url": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/pull/6", "state": "open" },
+      "ci": { "pr_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50060216382", "main_run": null, "result": "success" },
+      "evidence": [
+        "Gate APROVADO em ambiente limpo: 25 PASS, 8 PENDENTE (INC-03, INC-05), 0 REGRESSÃO; golden 11/11",
+        "/admin/calls: chamada answer com input_tokens=1709 e cached_tokens=1408 (v1: 0); custo US$ 0,0016 contra US$ 0,0045",
+        "21 testes da app e os testes da suíte OK"
+      ],
+      "deviations": ["Pendência de cada incidente removida no próprio commit de correção (T1-T3), não num commit separado, para o gate não acusar PENDÊNCIA RESOLVIDA."],
+      "open_items": ["Detecção de pergunta pessoal por palavra-chave (risco residual no ADR 0001).", "Schema novo exige docker compose down -v em volumes antigos; anotar no README (F8)."]
     },
     {
       "id": "F5", "name": "Índice acompanha os documentos", "branch": "feature/indice-inc03",

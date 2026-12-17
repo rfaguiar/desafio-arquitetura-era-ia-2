@@ -48,7 +48,11 @@ A resposta depende da empresa (os trechos vêm de `retrieval.search(tenant_id, .
 
 ## Correção
 
-ADR: _a preencher na fase 04_.
+ADR: [0001: caches por empresa e sem respostas pessoais](../adr/0001-cache-por-empresa-e-sem-respostas-pessoais.md).
+
+- [`app/assistant/cache.py`](../../app/assistant/cache.py): a chave do cache exato passa a ser `sha256(tenant_id + "\n" + pergunta normalizada)`, e a busca semântica filtra `WHERE tenant_id = %s`.
+- [`app/assistant/db.py`](../../app/assistant/db.py): `tenant_id NOT NULL` em `answer_cache` e `semantic_cache`, com índice no semântico. Volume antigo exige `docker compose down -v`.
+- Testes unitários: [`app/tests/test_cache.py`](../../app/tests/test_cache.py).
 
 ## Itens da suíte
 
