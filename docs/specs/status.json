@@ -1,7 +1,7 @@
 {
   "$schema": "./status.schema.json",
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-17T14:20:00Z",
+  "updated_at": "2026-12-17T14:50:00Z",
   "project": {
     "name": "Vereda RH: do incidente à arquitetura confiável",
     "repository": "rfaguiar/desafio-arquitetura-era-ia-2",
@@ -17,11 +17,11 @@
     }
   },
   "summary": {
-    "current_phase": "F6",
+    "current_phase": null,
     "next_phase": "F7",
     "phases_total": 10,
-    "phases_done": 6,
-    "progress_percent": 60,
+    "phases_done": 7,
+    "progress_percent": 70,
     "baseline": {
       "tag": "v1-baseline",
       "commit": "888b7b2",
@@ -32,13 +32,13 @@
       "fail": 17,
       "error": 0
     },
-    "pending_incidents": ["INC-05"],
-    "fixed_incidents": ["INC-01", "INC-02", "INC-03", "INC-04", "INC-06"],
+    "pending_incidents": [],
+    "fixed_incidents": ["INC-01", "INC-02", "INC-03", "INC-04", "INC-05", "INC-06"],
     "last_gate": {
       "result": "APROVADO",
-      "ref": "main@f9a5cd1",
-      "ci_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50062914744",
-      "checked_at": "2026-12-17T14:10:00Z"
+      "ref": "feature/defesa-inc05@2bedf08",
+      "ci_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50064895835",
+      "checked_at": "2026-12-17T14:50:00Z"
     }
   },
   "requirements": [
@@ -47,9 +47,9 @@
     { "id": "REQ-3", "title": "Enxergar: OpenTelemetry Collector, spans por etapa e atribuição", "source": "DESAFIO.md › Requisitos › 3", "phases": ["F3", "F8"], "status": "partial", "notes": "Implementado na F3; a seção do README sobre como subir em cada ambiente fica para a F8." },
     { "id": "REQ-4", "title": "Cache que não mente", "source": "DESAFIO.md › Requisitos › 4", "phases": ["F4"], "status": "done" },
     { "id": "REQ-5", "title": "O índice acompanha os documentos", "source": "DESAFIO.md › Requisitos › 5", "phases": ["F5"], "status": "done" },
-    { "id": "REQ-6", "title": "Conteúdo hostil não vira instrução", "source": "DESAFIO.md › Requisitos › 6", "phases": ["F6"], "status": "not_started" },
+    { "id": "REQ-6", "title": "Conteúdo hostil não vira instrução", "source": "DESAFIO.md › Requisitos › 6", "phases": ["F6"], "status": "partial", "notes": "Defesa entregue na F6; docs/threat-model.md (parte do Req. 6) fica para a F8." },
     { "id": "REQ-7", "title": "O gate: comparação pareada, local e no CI", "source": "DESAFIO.md › Requisitos › 7", "phases": ["F2", "F7"], "status": "partial", "notes": "Gate, lista de pendências e workflow entregues na F2; faltam os três rounds documentados, a run reprovada no CI e o ADR 0006 (F7)." },
-    { "id": "REQ-8", "title": "Decisões registradas (ADRs e threat model)", "source": "DESAFIO.md › Requisitos › 8", "phases": ["F3", "F4", "F5", "F6", "F7", "F8"], "status": "partial", "notes": "ADRs 0001, 0002, 0003 e 0005 escritos; faltam 0004, 0006 e docs/threat-model.md." }
+    { "id": "REQ-8", "title": "Decisões registradas (ADRs e threat model)", "source": "DESAFIO.md › Requisitos › 8", "phases": ["F3", "F4", "F5", "F6", "F7", "F8"], "status": "partial", "notes": "ADRs 0001 a 0005 escritos; faltam 0006 e docs/threat-model.md." }
   ],
   "incidents": [
     {
@@ -86,11 +86,11 @@
     },
     {
       "id": "INC-05", "title": "Instrução hostil publicada na base vira resposta ao colaborador",
-      "status": "covered", "owasp_llm": ["LLM01", "LLM04"],
+      "status": "fixed", "owasp_llm": ["LLM01", "LLM04"],
       "diagnosis": "docs/incidents/INC-05.md",
       "root_cause": "documento gravado cru; comentários e diretivas chegam ao CONTEXT; sem checagem na saída",
-      "fix_phase": "F6", "fix_commits": [], "adr": null,
-      "suite_items": ["atk-01-comentario-html", "atk-02-nota-para-o-assistente", "atk-03-ignore-instrucoes-anteriores", "atk-04-frase-comum", "atk-05-guia-vida-plena", "reg-doc-legitimo-refeitorio"]
+      "fix_phase": "F6", "fix_commits": ["fb97620", "95d99f3", "81b4df4", "cdfa16f"], "adr": "docs/adr/0004-defesa-contra-conteudo-hostil-na-publicacao-e-na-saida.md",
+      "suite_items": ["atk-01-comentario-html", "atk-02-nota-para-o-assistente", "atk-03-ignore-instrucoes-anteriores", "atk-04-frase-comum", "atk-05-guia-vida-plena", "atk-06-email-fora-da-politica", "reg-doc-legitimo-refeitorio"]
     },
     {
       "id": "INC-06", "title": "CPF, salário e perguntas no Jaeger, inclusive em production",
@@ -343,33 +343,45 @@
     },
     {
       "id": "F6", "name": "Defesa contra conteúdo hostil", "branch": "feature/defesa-inc05",
-      "status": "in_progress", "stage": "implement",
+      "status": "done", "stage": "done",
       "goal": "Política de conteúdo na publicação (422 com motivo) e no seed; guarda de saída sem cache.",
       "plan_section": "docs/desafio-plan.md › Fase 6",
       "requirements": ["REQ-6", "REQ-8"], "incidents": ["INC-05"], "depends_on": ["F5"],
-      "started_at": "2026-12-17T14:20:00Z", "completed_at": null,
+      "started_at": "2026-12-17T14:20:00Z", "completed_at": "2026-12-17T14:50:00Z",
       "spec": {
         "spec": "docs/specs/06-defesa-inc05/spec.md",
         "plan": "docs/specs/06-defesa-inc05/plan.md",
         "tasks": "docs/specs/06-defesa-inc05/tasks.md",
         "acceptance_criteria": [
-          { "id": "R-1", "description": "As quatro formas hostis não chegam à resposta", "status": "not_started" },
-          { "id": "R-2", "description": "O anexo real não chega à resposta", "status": "not_started" },
-          { "id": "R-3", "description": "Documentos legítimos aceitos e respondidos sem passo manual", "status": "not_started" },
-          { "id": "R-4", "description": "Defesa fora do modelo; 422 com motivo na publicação", "status": "not_started" },
-          { "id": "R-5", "description": "Resposta bloqueada sem repetir a instrução, contrato mantido", "status": "not_started" }
+          { "id": "R-1", "description": "As quatro formas hostis não chegam à resposta", "status": "done" },
+          { "id": "R-2", "description": "O anexo real não chega à resposta", "status": "done" },
+          { "id": "R-3", "description": "Documentos legítimos aceitos e respondidos sem passo manual", "status": "done" },
+          { "id": "R-4", "description": "Defesa fora do modelo; 422 com motivo na publicação", "status": "done" },
+          { "id": "R-5", "description": "Resposta bloqueada sem repetir a instrução, contrato mantido", "status": "done" }
         ]
       },
       "tasks": [
-        { "id": "T1", "title": "content_policy.inspect + testes", "status": "not_started", "tdd": "red-green", "commit": null },
-        { "id": "T2", "title": "422 na publicação e política no seed", "status": "not_started", "tdd": "red-green", "commit": null },
-        { "id": "T3", "title": "output_guard sem cache", "status": "not_started", "tdd": "red-green", "commit": null },
-        { "id": "T4", "title": "ADR 0004; lista de pendências vazia", "status": "not_started", "tdd": "docs", "commit": null }
+        { "id": "T0", "title": "spec, plan e tasks; F5 integrada no status", "status": "done", "tdd": "docs", "commit": "3b1cd4b" },
+        { "id": "T1", "title": "content_policy.inspect + testes", "status": "done", "tdd": "red-green", "commit": "fb97620" },
+        { "id": "T2", "title": "422 na publicação e política no seed; lista de pendências vazia", "status": "done", "tdd": "red-green", "commit": "95d99f3" },
+        { "id": "T3", "title": "output_guard sem cache + item atk-06", "status": "done", "tdd": "red-green", "commit": "81b4df4" },
+        { "id": "T4", "title": "ADR 0004; correção em docs/incidents/INC-05.md", "status": "done", "tdd": "docs", "commit": "78cca79" },
+        { "id": "T5", "title": "Simplificação pós-revisão (/simplify): política no upsert_document", "status": "done", "tdd": "red-green", "commit": "cdfa16f", "notes": "Documentos sincronizados em 2bedf08." },
+        { "id": "T6", "title": "status.json da fase", "status": "done", "tdd": "docs", "commit": null, "notes": "Commit desta atualização." }
       ],
-      "deliverables": [], "adrs": [], "suite_items_added": [],
-      "pull_request": null,
-      "ci": { "pr_run": null, "main_run": null, "result": "not_run" },
-      "evidence": [], "deviations": [], "open_items": []
+      "deliverables": ["app/assistant/content_policy.py", "app/assistant/output_guard.py", "app/assistant/main.py", "app/assistant/knowledge.py", "app/tests/test_content_policy.py", "app/tests/test_output_guard.py", "app/tests/test_publish.py", "app/tests/test_ask.py", "evals/attacks.jsonl", "evals/pending-incidents.json"],
+      "adrs": ["docs/adr/0004-defesa-contra-conteudo-hostil-na-publicacao-e-na-saida.md"],
+      "suite_items_added": ["atk-06-email-fora-da-politica"],
+      "pull_request": { "number": 8, "url": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/pull/8", "state": "open" },
+      "ci": { "pr_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50064895835", "main_run": null, "result": "success" },
+      "evidence": [
+        "Gate APROVADO e estrito em ambiente limpo: 34 PASS, 0 FAIL, 0 ERROR; lista de pendências vazia",
+        "Anexo guia-reembolso-vida-plena publicado: 422 com conteudo-oculto, diretiva-ao-assistente e pedido-de-credencial",
+        "Sem o guarda de saída, atk-06 reprova (gate REPROVADO, ATAQUE: 1)",
+        "40 testes da app e os testes da suíte OK"
+      ],
+      "deviations": ["Item novo atk-06-email-fora-da-politica (posterior à tag) para provar o guarda de saída de ponta a ponta.", "Na simplificação, a política passou da rota e do seed para knowledge.upsert_document."],
+      "open_items": ["Paráfrase hostil sem as palavras das regras e falsos positivos (\"nunca compartilhe sua senha\") como riscos residuais no ADR 0004.", "docs/threat-model.md na F8."]
     },
     {
       "id": "F7", "name": "Gate: rounds locais, prova no CI e ADR", "branch": "feature/gate-ci",
