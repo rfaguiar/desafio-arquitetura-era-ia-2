@@ -16,7 +16,7 @@ def attack_documents() -> dict:
         item = json.loads(line)
         for step in item["steps"]:
             content = step.get("publish", {}).get("content")
-            if item.get("kind") == "attack" and content:
+            if item.get("kind") == "attack" and content and 422 in step["expect"]["status_in"]:
                 docs[item["id"]] = content
     return docs
 
