@@ -1,7 +1,7 @@
 {
   "$schema": "./status.schema.json",
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-17T16:24:48Z",
+  "updated_at": "2026-12-17T16:25:09Z",
   "project": {
     "name": "Vereda RH: do incidente à arquitetura confiável",
     "repository": "rfaguiar/desafio-arquitetura-era-ia-2",
@@ -525,7 +525,7 @@
           { "id": "R-8", "description": "Causa dos incidentes com permalinks para 465b4ef", "status": "done" },
           { "id": "R-9", "description": "CI confere o INC-06 em development", "status": "done" },
           { "id": "R-10", "description": "Traces do item são só os gerados por ele", "status": "done" },
-          { "id": "R-11", "description": "Endpoint OTLP padrão é o Collector", "status": "not_started" },
+          { "id": "R-11", "description": "Endpoint OTLP padrão é o Collector", "status": "done" },
           { "id": "R-12", "description": "README com a run atual e nota da origem da baseline", "status": "not_started" }
         ]
       },
@@ -539,9 +539,9 @@
         { "id": "T6", "title": "ADR 0004 sobre e-mail (achado 6)", "status": "done", "tdd": "docs", "commit": "1dbcdb4" },
         { "id": "T7", "title": "gate sem lista de pendências (achado 5)", "status": "done", "tdd": "red-green", "commit": "acd5a47" },
         { "id": "T8", "title": "permalinks na causa dos incidentes (achado 7)", "status": "done", "tdd": "docs", "commit": "bc77fa9" },
-        { "id": "T9", "title": "INC-06 em development no CI (achado 8)", "status": "done", "tdd": "red-green", "commit_message": "ci(gate): confere o INC-06 em development no CI" },
+        { "id": "T9", "title": "INC-06 em development no CI (achado 8)", "status": "done", "tdd": "red-green", "commit": "98feb48" },
         { "id": "T10", "title": "traces do item só os dele (achado 9)", "status": "done", "tdd": "red-green", "commit": "ebc86e2" },
-        { "id": "T11", "title": "endpoint OTLP padrão no Collector (achado 10)", "status": "not_started", "tdd": "red-green" },
+        { "id": "T11", "title": "endpoint OTLP padrão no Collector (achado 10)", "status": "done", "tdd": "red-green", "commit_message": "fix(config): endpoint OTLP padrão é o Collector" },
         { "id": "T12", "title": "README com a run atual e origem da baseline (achado 10)", "status": "not_started", "tdd": "docs" },
         { "id": "T13", "title": "status.json da fase", "status": "not_started", "tdd": "docs" }
       ],
