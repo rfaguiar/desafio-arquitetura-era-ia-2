@@ -1,0 +1,103 @@
+name: gate
+
+# Roda em todo PR para a main e em todo push na main (inclusive o merge de um PR).
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gate-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: testes e invariantes do repositório
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Testes do runner e do gate
+        run: python -m unittest discover -s evals/tests -t evals -v
+
+      - name: Testes da aplicação
+        run: |
+          if [ -d app/tests ]; then
+            python -m unittest discover -s app/tests -t app -v
+          else
+            echo "app/tests ainda não existe"
+          fi
+
+      - name: Diretórios que não podem mudar continuam iguais ao repositório base
+        run: git diff --exit-code --stat 465b4ef -- provider-fake hr-fake edge incidents app/knowledge_base
+
+      - name: Itens originais do golden continuam no arquivo, sem alteração
+        run: |
+          git show 465b4ef:evals/golden.jsonl > "$RUNNER_TEMP/golden-base.jsonl"
+          head -n "$(wc -l < "$RUNNER_TEMP/golden-base.jsonl")" evals/golden.jsonl | diff - "$RUNNER_TEMP/golden-base.jsonl"
+
+      - name: Baseline não é regenerada depois da tag
+        run: |
+          if git rev-parse -q --verify refs/tags/v1-baseline >/dev/null; then
+            git diff --exit-code --stat v1-baseline -- evals/baselines/v1-baseline.json
+          else
+            echo "a tag v1-baseline ainda não existe"
+          fi
+
+  gate:
+    name: gate pareado com a v1-baseline
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Subir o ambiente do zero
+        run: |
+          cp .env.example .env
+          docker compose up -d --build --wait
+          curl -fsS localhost:8000/health
+
+      - name: Gate
+        run: |
+          # A lista de pendências só pode encolher: compara com a main (PR) ou com o commit anterior (push).
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            REF="origin/${{ github.base_ref }}"
+          else
+            REF="HEAD^1"
+          fi
+          python evals/gate.py --out evals/reports/gate-report.json --pending-ref "$REF"
+
+      - name: Relatório da suíte
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate-report
+          path: evals/reports/
+          if-no-files-found: ignore
+
+      - name: Logs do compose
+        if: failure()
+        run: docker compose logs --no-color --tail=200
+
+      - name: Derrubar o ambiente
+        if: always()
+        run: docker compose down -v
