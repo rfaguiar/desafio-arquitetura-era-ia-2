@@ -1,7 +1,7 @@
 {
   "$schema": "./status.schema.json",
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-17T14:38:58Z",
+  "updated_at": "2026-12-17T14:40:05Z",
   "project": {
     "name": "Vereda RH: do incidente à arquitetura confiável",
     "repository": "rfaguiar/desafio-arquitetura-era-ia-2",
@@ -17,11 +17,11 @@
     }
   },
   "summary": {
-    "current_phase": "F9",
+    "current_phase": null,
     "next_phase": null,
     "phases_total": 10,
-    "phases_done": 9,
-    "progress_percent": 90,
+    "phases_done": 10,
+    "progress_percent": 100,
     "baseline": {
       "tag": "v1-baseline",
       "commit": "888b7b2",
@@ -469,32 +469,39 @@
     },
     {
       "id": "F9", "name": "Verificação final pelo roteiro do avaliador", "branch": "feature/verificacao-final",
-      "status": "in_progress", "stage": "implement",
+      "status": "done", "stage": "done",
       "goal": "Clone limpo do fork e roteiro do avaliador completo; divergências viram fix/* com PR.",
       "plan_section": "docs/desafio-plan.md › Fase 9",
       "requirements": ["REQ-1", "REQ-2", "REQ-3", "REQ-4", "REQ-5", "REQ-6", "REQ-7", "REQ-8"], "incidents": [], "depends_on": ["F8"],
-      "started_at": "2026-12-17T14:38:58Z", "completed_at": null,
+      "started_at": "2026-12-17T14:38:58Z", "completed_at": "2026-12-17T14:40:05Z",
       "spec": {
         "spec": "docs/specs/09-verificacao-final/spec.md",
         "plan": "docs/specs/09-verificacao-final/plan.md",
         "tasks": "docs/specs/09-verificacao-final/tasks.md",
         "acceptance_criteria": [
-          { "id": "R-1", "description": "Clone limpo, tag v1-baseline publicada e app/ da tag igual ao base", "status": "not_started" },
-          { "id": "R-2", "description": "Passos 1 a 7 do roteiro com todos os efeitos", "status": "not_started" },
-          { "id": "R-3", "description": "Passo 8: gate aprova na main, reprova na v1 e com app parado", "status": "not_started" },
-          { "id": "R-4", "description": "Passo 9: links de run do README", "status": "not_started" },
-          { "id": "R-5", "description": "Diretórios intocáveis e golden original intactos", "status": "not_started" }
+          { "id": "R-1", "description": "Clone limpo, tag v1-baseline publicada e app/ da tag igual ao base", "status": "done" },
+          { "id": "R-2", "description": "Passos 1 a 7 do roteiro com todos os efeitos", "status": "done" },
+          { "id": "R-3", "description": "Passo 8: gate aprova na main, reprova na v1 e com app parado", "status": "done" },
+          { "id": "R-4", "description": "Passo 9: links de run do README", "status": "done" },
+          { "id": "R-5", "description": "Diretórios intocáveis e golden original intactos", "status": "done" }
         ]
       },
       "tasks": [
-        { "id": "T0", "title": "spec, plan e tasks; F8 integrada no status", "status": "done", "tdd": "docs", "commit": null, "notes": "Commit desta atualização." },
-        { "id": "T1", "title": "roteiro do avaliador, passos 1 a 9, em clone limpo", "status": "not_started", "tdd": "chore", "commit": null },
-        { "id": "T2", "title": "status.json da fase", "status": "not_started", "tdd": "docs", "commit": null }
+        { "id": "T0", "title": "spec, plan e tasks; F8 integrada no status", "status": "done", "tdd": "docs", "commit": "16e0435" },
+        { "id": "T1", "title": "roteiro do avaliador, passos 1 a 9, em clone limpo", "status": "done", "tdd": "chore", "commit": "0acae5d" },
+        { "id": "T2", "title": "status.json da fase", "status": "done", "tdd": "docs", "commit": null, "notes": "Commit desta atualização." }
       ],
-      "deliverables": [], "adrs": [], "suite_items_added": [],
-      "pull_request": null,
+      "deliverables": ["docs/specs/09-verificacao-final/roteiro.md"], "adrs": [], "suite_items_added": [],
+      "pull_request": { "number": 12, "url": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/pull/12", "state": "open" },
       "ci": { "pr_run": null, "main_run": null, "result": "not_run" },
-      "evidence": [], "deviations": [], "open_items": []
+      "evidence": [
+        "Clone limpo na main@243a793: tag v1-baseline em 888b7b2, app/ da tag igual ao base 465b4ef, intocáveis sem diff, golden original intacto",
+        "Passos 1 a 7: todos os efeitos dos comentários do roteiro conferidos (saída em roteiro.md); INC-04 com cached_tokens 1408; Jaeger com 0 ocorrências de CPF e salários em production e development",
+        "Passo 8: gate APROVADO (main), REPROVADO (INCIDENTE: 11, ATAQUE: 6, NOVO: 2) na v1, REPROVADO (AVALIADOR: 34) com app parado",
+        "Passo 9: run 50068108634 success, run 50067151704 failure, PR #9 OPEN e não integrado"
+      ],
+      "deviations": ["Sem divergência no roteiro: a branch é feature/verificacao-final, sem fix/*.", "Passos 2 a 6 executados com Python (urllib) em vez de curl: no Git Bash do Windows o curl corrompe os acentos."],
+      "open_items": []
     }
   ]
 }
