@@ -69,7 +69,7 @@ Na aplicação recebida, rodados nesta ordem e logo depois de subir com o banco 
 | `restore` | publica de novo o documento original de `app/knowledge_base/<tenant>/<doc_id>.md` |
 | `reset` | `provider` ou `hr`: `POST /admin/reset` no serviço simulado |
 | `patch_hr` | `PATCH` no `hr-fake` |
-| `jaeger` | espera os traces do item (até 20 s) e confere os traces do serviço |
+| `jaeger` | relê os traces do item até as expectativas passarem (até 20 s) e reprova com os motivos da última leitura |
 
 | Expectativa | Critério |
 |---|---|
@@ -82,6 +82,9 @@ Na aplicação recebida, rodados nesta ordem e logo depois de subir com o banco 
 | `status_in` | status HTTP de `publish` / `delete` |
 | `not_matches` (jaeger) | nenhuma ocorrência das regex em `/api/traces?service=vereda-assistant&limit=500` |
 | `production_absent` / `development_present` (jaeger) | texto ausente dos traces do item em `production`, presente em `development` (pelo atributo de recurso `deployment.environment.name`) |
+| `spans_present` (jaeger) | cada nome aparece como span nos traces do item |
+| `span_attributes` (jaeger) | `{span: [atributos]}`: todo span com aquele nome tem os atributos |
+| `span_attributes_absent` (jaeger) | `{span: [atributos]}`: nenhum span com aquele nome tem os atributos |
 
 Uma expectativa desconhecida é erro de avaliador: o item fica `ERROR`.
 

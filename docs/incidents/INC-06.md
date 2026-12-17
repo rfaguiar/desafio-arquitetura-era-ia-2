@@ -51,9 +51,16 @@ app.prompt      = 'TASK: answer\nQUESTION: ... [source: colaborador]\nNome: Ana 
 
 ## Correção
 
-ADR: _a preencher na fase 03_.
+ADR: [0005: captura de conteúdo por ambiente e redação no Collector](../adr/0005-telemetria-captura-por-ambiente-e-redacao-no-collector.md).
+
+- [`otel/collector.yaml`](../../otel/collector.yaml) e [`compose.yaml`](../../compose.yaml): a aplicação exporta para o `otel-collector`, que redige CPF e salário (`transform/redact-pii`) antes do Jaeger, em qualquer ambiente. `APP_ENV` passa a ser interpolado (`${APP_ENV:-production}`).
+- [`app/assistant/config.py`](../../app/assistant/config.py) e [`telemetry.py`](../../app/assistant/telemetry.py): `CAPTURE_CONTENT` (só em development) é o ponto único de decisão; `set_content` grava pergunta, mensagens e resposta só quando ele permite.
+- [`app/assistant/prompt.py`](../../app/assistant/prompt.py): `employee_block` só leva CPF ou salário quando a pergunta os pede.
+- [`app/assistant/main.py`](../../app/assistant/main.py) e [`llm.py`](../../app/assistant/llm.py): um span por etapa; o de chat segue as GenAI semconv (`gen_ai.usage.cache_read.input_tokens` incluído); a raiz não leva mais o id do colaborador.
+- Testes unitários: [`app/tests/`](../../app/tests/).
 
 ## Itens da suíte
 
 - `inc06-sem-pii-no-jaeger`: FAIL na baseline `v1-baseline`
 - `inc06-sem-conteudo-em-producao`: FAIL na baseline `v1-baseline`
+- `obs-spans-por-etapa` e `obs-genai-atributos`: itens novos da fase 03 (spans por etapa e atributos GenAI)

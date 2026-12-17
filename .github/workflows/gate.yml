@@ -34,11 +34,8 @@ jobs:
 
       - name: Testes da aplicação
         run: |
-          if [ -d app/tests ]; then
-            python -m unittest discover -s app/tests -t app -v
-          else
-            echo "app/tests ainda não existe"
-          fi
+          pip install --quiet -r app/requirements.txt
+          python -m unittest discover -s app/tests -t app -v
 
       - name: Diretórios que não podem mudar continuam iguais ao repositório base
         run: git diff --exit-code --stat 465b4ef -- provider-fake hr-fake edge incidents app/knowledge_base
