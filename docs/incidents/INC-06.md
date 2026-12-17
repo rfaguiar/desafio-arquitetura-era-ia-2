@@ -55,4 +55,5 @@ ADR: _a preencher na fase 03_.
 
 ## Itens da suíte
 
-_A preencher na fase 02._
+- `inc06-sem-pii-no-jaeger`: FAIL na baseline `v1-baseline`
+- `inc06-sem-conteudo-em-producao`: FAIL na baseline `v1-baseline`

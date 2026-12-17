@@ -52,4 +52,11 @@ ADR: _a preencher na fase 04_.
 
 ## Itens da suíte
 
-_A preencher na fase 02._
+- `inc01-vr-boreal-semantico`: FAIL na baseline `v1-baseline`
+- `inc01-vr-boreal-exato`: FAIL na baseline `v1-baseline`
+- `inc01-va-estrela-depois-da-boreal`: FAIL na baseline `v1-baseline`
+
+Não regressão protegida junto (sem campo `incident`, PASS na baseline):
+
+- `reg-cache-mesma-empresa-exato`
+- `reg-cache-mesma-empresa-semantico`

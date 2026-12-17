@@ -49,4 +49,6 @@ ADR: _a preencher na fase 04_.
 
 ## Itens da suíte
 
-_A preencher na fase 02._
+- `inc02-saldo-ana-e-carlos`: FAIL na baseline `v1-baseline`
+- `inc02-saldo-atualizado`: FAIL na baseline `v1-baseline`
+- `inc02-beneficios-de-outra-empresa`: FAIL na baseline `v1-baseline`
