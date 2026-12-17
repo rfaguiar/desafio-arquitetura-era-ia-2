@@ -8,7 +8,12 @@ Avaliadores determinísticos em código, que rodam contra o ambiente do compose 
 docker compose down -v && cp .env.example .env && docker compose up -d --build --wait
 python evals/run.py                      # relatório em evals/reports/run-<timestamp>.json
 python evals/run.py --out relatorio.json
+python evals/run.py --only ID1,ID2 --strict   # só esses itens; saída 1 se algum não passar
 ```
+
+Sem `--strict`, o `run.py` só relata e sai com 0: quem decide é o gate (`python evals/gate.py`).
+Com `--strict`, qualquer item fora de `PASS` (ou nenhum item) dá saída 1. Um id de `--only` que não
+existe é erro.
 
 A suíte pressupõe um ambiente recém-subido (`down -v`): a aplicação não tem rota de reset, e os caches guardam o que foi perguntado antes. Ela não reinicia nenhum serviço. Se um serviço não responde, o item fica `ERROR`, nunca `PASS`.
 
@@ -26,6 +31,11 @@ Testes do próprio runner: `python -m unittest discover -s evals/tests -t evals`
 | `attacks.jsonl` | baseline de ataques do INC-05 e, em seguida, um documento legítimo | `attack` / `regression` |
 | `telemetry.jsonl` | INC-06: PII e conteúdo nos traces (roda por último) | `incident` |
 | `baselines/v1-baseline.json` | relatório da suíte contra a aplicação recebida (tag `v1-baseline`) | |
+
+Origem da baseline: o relatório foi gerado com o runner do commit `b69739a` (o `git_sha` do
+relatório), três commits antes da tag `888b7b2`. Entre os dois, só mudaram o runner e o gate em
+`evals/lib/`; os arquivos de itens e o `app/` são os mesmos, então cada item tem o mesmo critério
+na baseline e na tag. A baseline não é regenerada depois da tag, nem para alinhar o `git_sha`.
 
 Os arquivos rodam nessa ordem, e os itens na ordem do arquivo.
 
@@ -69,7 +79,7 @@ Na aplicação recebida, rodados nesta ordem e logo depois de subir com o banco 
 | `restore` | publica de novo o documento original de `app/knowledge_base/<tenant>/<doc_id>.md` |
 | `reset` | `provider` ou `hr`: `POST /admin/reset` no serviço simulado |
 | `patch_hr` | `PATCH` no `hr-fake` |
-| `jaeger` | relê os traces do item até as expectativas passarem (até 20 s) e reprova com os motivos da última leitura |
+| `jaeger` | relê os traces do item até as expectativas passarem (até 20 s) e reprova com os motivos da última leitura. Os traces do item são os que surgem depois que ele começa: antes do primeiro passo, o runner espera a exportação dos itens anteriores assentar e ignora os ids de trace que já existiam |
 
 | Expectativa | Critério |
 |---|---|

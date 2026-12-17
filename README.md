@@ -224,7 +224,7 @@ request, de qualquer branch) tem dois jobs:
 
 | Execução | Resultado |
 |---|---|
-| [Run 50068108634](https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50068108634), push na `main` | aprovada: `gate: APROVADO` |
+| [Run 50080866778](https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50080866778), push na `main` (merge do PR #13, `2576de0`) | aprovada: `gate: APROVADO` |
 | [Run 50067151704](https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50067151704), [PR #9](https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/pull/9) | reprovada: `gate: REPROVADO (INCIDENTE: 3)`, com os três itens `inc01-*` |
 
 O PR #9 desfaz de propósito a correção do INC-01 e nunca é integrado. Ele também tira os testes
