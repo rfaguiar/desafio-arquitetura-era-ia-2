@@ -151,8 +151,10 @@ então nem o provider os recebe sem necessidade.
 
 **Onde a redação acontece.** No Collector ([`otel/collector.yaml`](otel/collector.yaml)), em
 qualquer ambiente. O processor `transform/redact-pii` troca o CPF (com ou sem pontuação) por
-`***.***.***-**` e o valor em reais que vem logo depois de "salário" por `[REDACTED]`, nos atributos
-de span e de evento. Se uma instrução falha, o lote é descartado em vez de seguir sem redação
+`***.***.***-**` e o valor monetário que vem logo depois de "salário", "salary" (o campo da ficha do
+`hr-fake`) ou "remuneração" por `[REDACTED]`, nos atributos de span e de evento. A regra é testada em
+[`evals/tests/test_collector_config.py`](evals/tests/test_collector_config.py), que aplica as
+instruções do YAML a amostras. Se uma instrução falha, o lote é descartado em vez de seguir sem redação
 (`error_mode: propagate`). A aplicação decide o que capturar; o Collector é a última barreira
 antes do Jaeger, inclusive para o que alguém capturar por engano. Decisão em
 [ADR 0005](docs/adr/0005-telemetria-captura-por-ambiente-e-redacao-no-collector.md).

@@ -44,7 +44,9 @@ Opção 3. Cada camada cobre a falha da outra:
   processor `transform/redact-pii` aplica OTTL `replace_all_patterns` aos atributos de span e
   de evento:
   - o CPF, com ou sem pontuação, vira `***.***.***-**`;
-  - um valor monetário até 40 caracteres depois de "salário" vira `[REDACTED]`.
+  - um valor monetário, com ou sem `R$`, até 40 caracteres depois de "salário", "salary" (o
+    campo da ficha do `hr-fake`, se alguém capturar a ficha crua) ou "remuneração" vira
+    `[REDACTED]`. A regra é testada em `evals/tests/test_collector_config.py`.
 
   É a barreira que vale também para o development e para o conteúdo que alguém capturar por
   engano no futuro. A aplicação não tem outro caminho até o Jaeger. O processor usa
@@ -82,8 +84,8 @@ O span de chat segue as GenAI semconv:
   healthcheck: um erro de configuração derruba o container, e o motivo fica em
   `docker compose logs otel-collector`.
 - **Risco residual:**
-  - a redação é por padrão. Um valor de salário escrito sem a palavra "salário" por perto passa
-    pelo Collector. Redigir todo valor em reais apagaria também os valores dos benefícios, que o
+  - a redação é por padrão. Um valor de salário sem nenhum rótulo por perto ("salário",
+    "salary", "remuneração") passa pelo Collector. Redigir todo valor em reais apagaria também os valores dos benefícios, que o
     development precisa ver;
   - a minimização e a captura desligada em production reduzem essa exposição;
   - a suíte procura os quatro salários e o CPF formatado em todos os traces.
