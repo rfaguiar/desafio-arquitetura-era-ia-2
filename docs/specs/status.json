@@ -1,7 +1,7 @@
 {
   "$schema": "./status.schema.json",
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-17T11:45:00Z",
+  "updated_at": "2026-12-17T12:00:00Z",
   "project": {
     "name": "Vereda RH: do incidente à arquitetura confiável",
     "repository": "rfaguiar/desafio-arquitetura-era-ia-2",
@@ -17,8 +17,8 @@
     }
   },
   "summary": {
-    "current_phase": null,
-    "next_phase": "F4",
+    "current_phase": "F4",
+    "next_phase": "F5",
     "phases_total": 10,
     "phases_done": 4,
     "progress_percent": 40,
@@ -262,12 +262,24 @@
     },
     {
       "id": "F4", "name": "Cache por empresa, sem respostas pessoais, e prefixo estável", "branch": "feature/cache-inc01-inc02-inc04",
-      "status": "not_started", "stage": "specify",
+      "status": "in_progress", "stage": "implement",
       "goal": "tenant_id nos dois caches; pergunta pessoal não lê nem grava cache; data e hora no fim do system prompt.",
       "plan_section": "docs/desafio-plan.md › Fase 4",
       "requirements": ["REQ-4", "REQ-8"], "incidents": ["INC-01", "INC-02", "INC-04"], "depends_on": ["F3"],
-      "started_at": null, "completed_at": null,
-      "spec": null,
+      "started_at": "2026-12-17T12:00:00Z", "completed_at": null,
+      "spec": {
+        "spec": "docs/specs/04-cache-inc01-inc02-inc04/spec.md",
+        "plan": "docs/specs/04-cache-inc01-inc02-inc04/plan.md",
+        "tasks": "docs/specs/04-cache-inc01-inc02-inc04/tasks.md",
+        "acceptance_criteria": [
+          { "id": "R-1", "description": "Resposta de uma empresa nunca servida a outra (exato e semântico)", "status": "not_started" },
+          { "id": "R-2", "description": "Resposta pessoal nunca servida a outra pessoa nem desatualizada", "status": "not_started" },
+          { "id": "R-3", "description": "Pergunta de política da mesma empresa continua vindo do cache", "status": "not_started" },
+          { "id": "R-4", "description": "Prefixo reaproveitado: cached_tokens >= 1024", "status": "not_started" },
+          { "id": "R-5", "description": "Modelo recebe data e hora atuais em toda chamada", "status": "not_started" },
+          { "id": "R-6", "description": "Contrato do /ask inalterado", "status": "not_started" }
+        ]
+      },
       "tasks": [
         { "id": "T1", "title": "tenant_id na chave do cache exato e filtro no semântico (INC-01)", "status": "not_started", "tdd": "red-green", "commit": null },
         { "id": "T2", "title": "pergunta pessoal fora do cache (INC-02)", "status": "not_started", "tdd": "red-green", "commit": null },
