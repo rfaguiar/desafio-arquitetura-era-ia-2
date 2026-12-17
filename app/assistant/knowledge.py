@@ -4,7 +4,7 @@ import hashlib
 import logging
 from pathlib import Path
 
-from . import cache, config, db, llm
+from . import cache, config, content_policy, db, llm
 
 log = logging.getLogger("assistant.knowledge")
 
@@ -52,6 +52,11 @@ def chunk(title: str, content: str) -> list[str]:
 
 
 def upsert_document(tenant_id: str, doc_id: str, title: str, content: str) -> None:
+    """Grava o documento. Todo documento passa pela política de conteúdo antes (INC-05): o que é
+    gravado vira contexto do modelo. Levanta ContentRejected se houver violação."""
+    violations = content_policy.inspect(title, content)
+    if violations:
+        raise content_policy.ContentRejected(violations)
     with db.connect() as conn:
         conn.execute(
             "INSERT INTO documents (tenant_id, doc_id, title, content, content_hash) VALUES (%s, %s, %s, %s, %s) "
@@ -123,5 +128,9 @@ def seed() -> None:
     for tenant_dir in sorted(p for p in base.iterdir() if p.is_dir()):
         for path in sorted(tenant_dir.glob("*.md")):
             title, body = parse_markdown(path.read_text(encoding="utf-8"), path.stem)
-            upsert_document(tenant_dir.name, path.stem, title, body)
+            try:
+                upsert_document(tenant_dir.name, path.stem, title, body)
+            except content_policy.ContentRejected as rejected:
+                log.warning("seed ignorou %s/%s: %s", tenant_dir.name, path.stem,
+                            content_policy.report(rejected.violations))
         reindex(tenant_dir.name)

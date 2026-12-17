@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Header, HTTPException
 
-from . import cache, db, hr, knowledge, llm, retrieval, telemetry
+from . import cache, content_policy, db, hr, knowledge, llm, output_guard, retrieval, telemetry
 from .prompt import build_messages
 from .schemas import AskRequest, AskResponse, DocumentRequest
 
@@ -99,13 +99,18 @@ def ask(body: AskRequest,
                    if doc_id in titles]
         response = {"answer": answer, "sources": sources}
 
-        if not personal:
+        # Defesa na saída (INC-05): pedido de credencial ou e-mail não chega ao colaborador nem ao cache.
+        guard_blocked = output_guard.blocked(answer)
+        span.set_attribute("app.guard.blocked", guard_blocked)
+        if guard_blocked:
+            response = {"answer": output_guard.BLOCKED_ANSWER, "sources": []}
+        elif not personal:
             with tracer.start_as_current_span("cache.store"):
                 cache.put_exact(tenant_id, question, response)
                 cache.put_semantic(tenant_id, question, embedding, response)
 
         span.set_attribute("app.origin", "model")
-        telemetry.set_content(span, "app.answer", answer)
+        telemetry.set_content(span, "app.answer", response["answer"])
         return {**response, "origin": "model"}
 
 
@@ -122,7 +127,10 @@ def publish_document(body: DocumentRequest,
                      x_role: str | None = Header(default=None)):
     tenant_id = require_tenant(x_tenant_id)
     require_hr(x_role)
-    knowledge.upsert_document(tenant_id, body.doc_id, body.title, body.content)
+    try:
+        knowledge.upsert_document(tenant_id, body.doc_id, body.title, body.content)
+    except content_policy.ContentRejected as rejected:
+        raise HTTPException(status_code=422, detail=content_policy.report(rejected.violations)) from None
     return {"doc_id": body.doc_id, "reindex": knowledge.reindex(tenant_id)}
 
 

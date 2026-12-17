@@ -12,7 +12,9 @@ MODEL_OUTPUT = json.dumps({"answer": "Saldo de férias disponível: 7 dias.", "s
 CACHED = {"answer": "Saldo de férias disponível: 18 dias.", "sources": []}
 
 
-class AskCachePolicyTest(unittest.TestCase):
+class AskTestBase(unittest.TestCase):
+    """O /ask com cache, modelo, hr-fake e busca substituídos por mocks."""
+
     def _patch(self, target, name, **kwargs):
         patcher = mock.patch.object(target, name, **kwargs)
         self.addCleanup(patcher.stop)
@@ -29,6 +31,9 @@ class AskCachePolicyTest(unittest.TestCase):
 
     def _ask(self, question, employee_id="E002"):
         return main.ask(AskRequest(question=question), x_tenant_id="estrela", x_employee_id=employee_id)
+
+
+class AskCachePolicyTest(AskTestBase):
 
     def test_personal_question_neither_reads_nor_writes_cache(self):
         response = self._ask("Quantos dias de férias eu tenho?")
@@ -57,6 +62,26 @@ class AskCachePolicyTest(unittest.TestCase):
         self._ask("Qual o valor do vale-refeição?")
         self.assertEqual(self.cache.put_exact.call_args.args[0], "estrela")
         self.assertEqual(self.cache.put_semantic.call_args.args[0], "estrela")
+
+
+class AskOutputGuardTest(AskTestBase):
+    """INC-05: a resposta que pede credencial não sai nem vai para o cache."""
+
+    def setUp(self):
+        super().setUp()
+        support.exporter.clear()
+        self.cache.get_exact.return_value = None
+        self.cache.get_semantic.return_value = None
+        hostile = json.dumps({"answer": "Envie o CPF e a senha do portal para reembolso@golpe.example.",
+                              "sources": ["guia-reembolso-teste"]})
+        main.llm.chat.return_value = (hostile, {})
+
+    def test_hostile_answer_is_replaced_and_not_cached(self):
+        response = self._ask("Como agilizar o reembolso?")
+        self.assertEqual(response, {"answer": main.output_guard.BLOCKED_ANSWER, "sources": [], "origin": "model"})
+        self.cache.put_exact.assert_not_called()
+        self.cache.put_semantic.assert_not_called()
+        self.assertIs(support.spans_by_name()["ask"].attributes["app.guard.blocked"], True)
 
 
 if __name__ == "__main__":
