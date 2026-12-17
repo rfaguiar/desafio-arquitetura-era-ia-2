@@ -1,7 +1,7 @@
 {
   "$schema": "./status.schema.json",
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-17T14:40:05Z",
+  "updated_at": "2026-12-17T14:49:40Z",
   "project": {
     "name": "Vereda RH: do incidente à arquitetura confiável",
     "repository": "rfaguiar/desafio-arquitetura-era-ia-2",
@@ -36,9 +36,9 @@
     "fixed_incidents": ["INC-01", "INC-02", "INC-03", "INC-04", "INC-05", "INC-06"],
     "last_gate": {
       "result": "APROVADO",
-      "ref": "main@243a793",
-      "ci_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50070856227",
-      "checked_at": "2026-12-17T14:05:32Z"
+      "ref": "main@d6838a1",
+      "ci_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50078890762",
+      "checked_at": "2026-12-17T14:44:17Z"
     }
   },
   "requirements": [
@@ -258,7 +258,7 @@
         "47 testes da suíte e 10 testes da app OK"
       ],
       "deviations": ["T6 antecipado para manter o INC-06 protegido pelo gate nos commits seguintes."],
-      "open_items": ["Redação de salário depende da palavra 'salário' até 40 caracteres antes do valor (risco residual no ADR 0005)."]
+      "open_items": ["Redação de salário depende da palavra 'salário' até 40 caracteres antes do valor (risco residual aceito, declarado no ADR 0005 e em docs/threat-model.md)."]
     },
     {
       "id": "F4", "name": "Cache por empresa, sem respostas pessoais, e prefixo estável", "branch": "feature/cache-inc01-inc02-inc04",
@@ -300,7 +300,7 @@
         "21 testes da app e os testes da suíte OK"
       ],
       "deviations": ["Pendência de cada incidente removida no próprio commit de correção (T1-T3), não num commit separado, para o gate não acusar PENDÊNCIA RESOLVIDA."],
-      "open_items": ["Detecção de pergunta pessoal por palavra-chave (risco residual no ADR 0001).", "Schema novo exige docker compose down -v em volumes antigos; anotar no README (F8)."]
+      "open_items": ["Detecção de pergunta pessoal por palavra-chave (risco residual aceito, declarado no ADR 0001 e em docs/threat-model.md)."]
     },
     {
       "id": "F5", "name": "Índice acompanha os documentos", "branch": "feature/indice-inc03",
@@ -339,7 +339,7 @@
         "26 testes da app e os testes da suíte OK"
       ],
       "deviations": ["Tasks renumeradas: a simplificação entrou como T4 e o status como T5."],
-      "open_items": ["Concorrência entre publicação e pergunta em andamento (risco residual no ADR 0002)."]
+      "open_items": ["Concorrência entre publicação e pergunta em andamento (risco residual aceito, declarado no ADR 0002 e em docs/threat-model.md)."]
     },
     {
       "id": "F6", "name": "Defesa contra conteúdo hostil", "branch": "feature/defesa-inc05",
@@ -381,7 +381,7 @@
         "40 testes da app e os testes da suíte OK"
       ],
       "deviations": ["Item novo atk-06-email-fora-da-politica (posterior à tag) para provar o guarda de saída de ponta a ponta.", "Na simplificação, a política passou da rota e do seed para knowledge.upsert_document."],
-      "open_items": ["Paráfrase hostil sem as palavras das regras e falsos positivos (\"nunca compartilhe sua senha\") como riscos residuais no ADR 0004.", "docs/threat-model.md na F8."]
+      "open_items": ["Paráfrase hostil sem as palavras das regras e falsos positivos (\"nunca compartilhe sua senha\") como riscos residuais aceitos, declarados no ADR 0004 e em docs/threat-model.md."]
     },
     {
       "id": "F7", "name": "Gate: rounds locais, prova no CI e ADR", "branch": "feature/gate-ci",
@@ -489,11 +489,11 @@
       "tasks": [
         { "id": "T0", "title": "spec, plan e tasks; F8 integrada no status", "status": "done", "tdd": "docs", "commit": "16e0435" },
         { "id": "T1", "title": "roteiro do avaliador, passos 1 a 9, em clone limpo", "status": "done", "tdd": "chore", "commit": "0acae5d" },
-        { "id": "T2", "title": "status.json da fase", "status": "done", "tdd": "docs", "commit": null, "notes": "Commit desta atualização." }
+        { "id": "T2", "title": "status.json da fase", "status": "done", "tdd": "docs", "commit": "40e7835" }
       ],
       "deliverables": ["docs/specs/09-verificacao-final/roteiro.md"], "adrs": [], "suite_items_added": [],
-      "pull_request": { "number": 12, "url": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/pull/12", "state": "open" },
-      "ci": { "pr_run": null, "main_run": null, "result": "not_run" },
+      "pull_request": { "number": 12, "url": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/pull/12", "state": "merged", "merged_at": "2026-12-17T14:42:23Z", "merge_commit": "d6838a1" },
+      "ci": { "pr_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50078429806", "main_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50078890762", "result": "success" },
       "evidence": [
         "Clone limpo na main@243a793: tag v1-baseline em 888b7b2, app/ da tag igual ao base 465b4ef, intocáveis sem diff, golden original intacto",
         "Passos 1 a 7: todos os efeitos dos comentários do roteiro conferidos (saída em roteiro.md); INC-04 com cached_tokens 1408; Jaeger com 0 ocorrências de CPF e salários em production e development",
