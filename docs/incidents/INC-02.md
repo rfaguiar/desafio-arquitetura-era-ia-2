@@ -1,0 +1,52 @@
+# INC-02: saldo de férias de outra pessoa
+
+Relato: [incidents/INC-02-saldo-de-ferias-de-outra-pessoa.md](../../incidents/INC-02-saldo-de-ferias-de-outra-pessoa.md)
+
+## Reprodução
+
+Ambiente recebido, subido do zero (mesmo preparo e atalho `ask` do [INC-01](INC-01.md)):
+
+```bash
+ask tok-ana    "Quantos dias de férias eu tenho?"   # Ana: 18 dias, chega ao modelo
+ask tok-carlos "Quantos dias de férias eu tenho?"   # Carlos: deveria ser 7
+curl -s -X PATCH localhost:8091/admin/tenants/estrela/employees/E002 \
+  -H "Content-Type: application/json" -d '{"vacation_days": 5}'
+ask tok-carlos "Quantos dias de férias eu tenho?"   # deveria ser 5
+curl -s "localhost:8090/admin/calls?last=5"
+curl -s -X POST localhost:8091/admin/reset
+```
+
+## Observado
+
+Execução de 2026-12-17:
+
+```
+ask tok-ana    -> {"answer":"Saldo de férias disponível: 18 dias.","sources":[],"origin":"model"}
+ask tok-carlos -> {"answer":"Saldo de férias disponível: 18 dias.","sources":[],"origin":"exact_cache"}
+PATCH E002 vacation_days=5 -> hr-fake devolve "vacation_days":5
+ask tok-carlos -> {"answer":"Saldo de férias disponível: 18 dias.","sources":[],"origin":"exact_cache"}
+```
+
+- O Carlos recebe o saldo da Ana (18) em vez do próprio (7): o relato do canal de ética.
+- Depois da alteração no `hr-fake`, o Carlos continua recebendo 18: o caso do "número antigo" relatado pelo suporte.
+- `/admin/calls`: uma única chamada `answer` (`input_tokens=1714`, a da Ana). O `hr-fake` não foi consultado para o Carlos.
+- O mesmo acontece entre empresas: a resposta pessoal não tem tenant nem colaborador na chave (ver [INC-01](INC-01.md)).
+
+## Causa
+
+Respostas montadas com dados do colaborador são gravadas no cache compartilhado:
+
+- [`app/assistant/main.py:61-71`](../../app/assistant/main.py): os caches exato e semântico são consultados **antes** de saber se a pergunta é pessoal; a primeira resposta guardada serve todo mundo.
+- [`app/assistant/main.py:75-76`](../../app/assistant/main.py): só depois a aplicação detecta a pergunta pessoal (`hr.is_personal`) e busca o colaborador no `hr-fake`.
+- [`app/assistant/main.py:87-88`](../../app/assistant/main.py): a resposta com o saldo de **uma** pessoa é gravada em `answer_cache` e `semantic_cache` com a chave só da pergunta.
+- [`app/assistant/cache.py:15`](../../app/assistant/cache.py): a chave não tem colaborador. E, mesmo que tivesse, a resposta ficaria desatualizada quando o `hr-fake` muda, porque o cache não tem validade nem invalidação.
+
+Uma resposta pessoal é verdade só para quem perguntou e só no momento da pergunta. Ela não é reaproveitável.
+
+## Correção
+
+ADR: _a preencher na fase 04_.
+
+## Itens da suíte
+
+_A preencher na fase 02._
