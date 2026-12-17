@@ -1,0 +1,49 @@
+# OpenTelemetry Collector: único caminho dos traces da aplicação até o Jaeger.
+#
+# A aplicação decide o que capturar (nenhum conteúdo em production). O Collector é a última
+# barreira antes do backend: redige CPF e salário de qualquer atributo, em qualquer ambiente,
+# inclusive do que alguém capturar por engano amanhã. Decisão: docs/adr/0005.
+#
+# Sintaxe: ${...} é expansão de variável de ambiente, por isso o grupo de captura é $${1}.
+# As strings OTTL usam aspas duplas, e cada \ da regex vai dobrado.
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 256
+
+  transform/redact-pii:
+    error_mode: ignore
+    trace_statements:
+      - context: span
+        statements:
+          - 'replace_all_patterns(attributes, "value", "\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}", "***.***.***-**")'
+          - 'replace_all_patterns(attributes, "value", "(?i)(sal[aá]rio[^\\n]{0,40}?)R\\$\\s?[\\d.]+,\\d{2}", "$${1}[REDACTED]")'
+      - context: spanevent
+        statements:
+          - 'replace_all_patterns(attributes, "value", "\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}", "***.***.***-**")'
+          - 'replace_all_patterns(attributes, "value", "(?i)(sal[aá]rio[^\\n]{0,40}?)R\\$\\s?[\\d.]+,\\d{2}", "$${1}[REDACTED]")'
+
+  batch:
+    timeout: 1s
+
+exporters:
+  otlp/jaeger:
+    endpoint: jaeger:4317
+    tls:
+      insecure: true
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, transform/redact-pii, batch]
+      exporters: [otlp/jaeger]
