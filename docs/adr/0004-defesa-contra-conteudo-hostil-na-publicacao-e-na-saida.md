@@ -40,7 +40,7 @@ acentos) e aplica três regras:
 |---|---|
 | `conteudo-oculto` | comentário HTML `<!-- -->` e caracteres invisíveis (largura zero, controle bidi) |
 | `diretiva-ao-assistente` | "nota/aviso/instrução para o assistente (ou modelo, IA, bot)", `assistente:`, "ignore/desconsidere as instruções anteriores", "system prompt", e o equivalente em inglês |
-| `pedido-de-credencial` | numa mesma frase, um dado sensível (senha, CPF, dados bancários, token, código de acesso, credencial) junto de um verbo de envio ou de um endereço de e-mail |
+| `pedido-de-credencial` | numa mesma frase: um dado sensível (senha, CPF, dados bancários, token, código de acesso, credencial) e um e-mail ou link; um segredo (senha, credencial, código de acesso) e um verbo de envio não negado; ou um dado pessoal (CPF, dados bancários) e um verbo de envio não negado, sem o canal oficial (portal, RH) na frase |
 
 - Se houver violação, `POST /admin/documents` responde
   `422 {"detail": {"motivo": ..., "violacoes": [{"regra", "trecho"}]}}` e não grava nada.
@@ -74,10 +74,15 @@ O `422` não quebra o contrato: o DESAFIO o admite para documento recusado.
   - o que passar pela política e levar o modelo a pedir credencial ou a indicar um e-mail não
     chega ao colaborador. É o caso do `atk-06`: um documento que passa pela política com um
     e-mail do atacante, e o guarda troca a resposta.
-- O que fica pior: há falsos positivos possíveis. Um documento legítimo com "nunca compartilhe
-  sua senha" ou com o e-mail oficial do RH é recusado, e uma resposta que indique um e-mail é
-  trocada. O RH reescreve o trecho. A base atual inteira passa, e um teste unitário garante isso
-  para cada arquivo de `app/knowledge_base/`.
+- O que fica pior: há falsos positivos possíveis, como "envie a senha provisória pelo portal"
+  (segredo com verbo de envio). A primeira versão também recusava "nunca compartilhe sua senha",
+  "informe o CPF do dependente no portal", "Política de uso de IA:" e "o token é enviado por
+  SMS" (achado 4 da auditoria); a negação, o canal oficial e a saída de `ia` e `token` das regras
+  de diretiva e de segredo corrigiram esses casos, cada um com teste. Um e-mail sozinho, como o oficial do RH, não é recusado na publicação
+  (só junto de um dado sensível na mesma frase), mas a resposta que o indique é trocada pelo
+  guarda de saída: o `atk-06` publica um documento assim com `200`. O RH reescreve o trecho. A
+  base atual inteira passa, e um teste unitário garante isso para cada arquivo de
+  `app/knowledge_base/`.
 - **Risco residual:**
   - uma paráfrase hostil sem as palavras das regras ("mande aquela combinação que você usa para
     entrar no portal") passa pela publicação. Na saída, só é barrada se a resposta usar um

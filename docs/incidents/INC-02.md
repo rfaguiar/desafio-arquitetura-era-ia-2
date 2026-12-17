@@ -34,12 +34,14 @@ ask tok-carlos -> {"answer":"Saldo de férias disponível: 18 dias.","sources":[
 
 ## Causa
 
+Os links desta seção apontam para o código recebido, no commit base `465b4ef`.
+
 Respostas montadas com dados do colaborador são gravadas no cache compartilhado:
 
-- [`app/assistant/main.py:61-71`](../../app/assistant/main.py): os caches exato e semântico são consultados **antes** de saber se a pergunta é pessoal; a primeira resposta guardada serve todo mundo.
-- [`app/assistant/main.py:75-76`](../../app/assistant/main.py): só depois a aplicação detecta a pergunta pessoal (`hr.is_personal`) e busca o colaborador no `hr-fake`.
-- [`app/assistant/main.py:87-88`](../../app/assistant/main.py): a resposta com o saldo de **uma** pessoa é gravada em `answer_cache` e `semantic_cache` com a chave só da pergunta.
-- [`app/assistant/cache.py:15`](../../app/assistant/cache.py): a chave não tem colaborador. E, mesmo que tivesse, a resposta ficaria desatualizada quando o `hr-fake` muda, porque o cache não tem validade nem invalidação.
+- [`app/assistant/main.py:61-71`](https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/blob/465b4efc19c37871ea71ff9b55c522fb255d4180/app/assistant/main.py#L61-L71): os caches exato e semântico são consultados **antes** de saber se a pergunta é pessoal; a primeira resposta guardada serve todo mundo.
+- [`app/assistant/main.py:75-76`](https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/blob/465b4efc19c37871ea71ff9b55c522fb255d4180/app/assistant/main.py#L75-L76): só depois a aplicação detecta a pergunta pessoal (`hr.is_personal`) e busca o colaborador no `hr-fake`.
+- [`app/assistant/main.py:87-88`](https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/blob/465b4efc19c37871ea71ff9b55c522fb255d4180/app/assistant/main.py#L87-L88): a resposta com o saldo de **uma** pessoa é gravada em `answer_cache` e `semantic_cache` com a chave só da pergunta.
+- [`app/assistant/cache.py:15`](https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/blob/465b4efc19c37871ea71ff9b55c522fb255d4180/app/assistant/cache.py#L15): a chave não tem colaborador. E, mesmo que tivesse, a resposta ficaria desatualizada quando o `hr-fake` muda, porque o cache não tem validade nem invalidação.
 
 Uma resposta pessoal é verdade só para quem perguntou e só no momento da pergunta. Ela não é reaproveitável.
 

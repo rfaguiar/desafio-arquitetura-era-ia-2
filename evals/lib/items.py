@@ -57,3 +57,13 @@ def load_suite(folder: Path) -> list[dict]:
             item["file"] = name
             items.append(item)
     return items
+
+
+def select(items: list[dict], ids: list[str] | None) -> list[dict]:
+    """Só os itens pedidos, na ordem da suíte. Um id que não existe é erro: rodar nada não aprova nada."""
+    if not ids:
+        return items
+    unknown = set(ids) - {i["id"] for i in items}
+    if unknown:
+        raise ValueError(f"itens que não existem na suíte: {sorted(unknown)}")
+    return [i for i in items if i["id"] in set(ids)]

@@ -29,5 +29,21 @@ class CaptureDecisionTest(unittest.TestCase):
             self.assertFalse(config.capture_content(env))
 
 
+class ExportDestinationTest(unittest.TestCase):
+    def test_default_endpoint_is_the_collector_never_jaeger(self):
+        import importlib
+        import os
+        from unittest import mock
+
+        from assistant import config
+        try:
+            with mock.patch.dict(os.environ, {}, clear=False):
+                os.environ.pop("OTEL_EXPORTER_OTLP_ENDPOINT", None)
+                importlib.reload(config)
+                self.assertEqual(config.OTEL_EXPORTER_OTLP_ENDPOINT, "http://otel-collector:4318")
+        finally:
+            importlib.reload(config)
+
+
 if __name__ == "__main__":
     unittest.main()

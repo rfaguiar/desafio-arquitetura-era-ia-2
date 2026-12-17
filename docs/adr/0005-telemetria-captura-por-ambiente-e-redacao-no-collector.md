@@ -4,7 +4,7 @@
 - Data: 2026-12-17
 - Nível: corporativa
 - Incidente: INC-06
-- Itens da suíte: `inc06-sem-pii-no-jaeger`, `inc06-sem-conteudo-em-producao`, `obs-spans-por-etapa`, `obs-genai-atributos`
+- Itens da suíte: `inc06-sem-pii-no-jaeger`, `inc06-sem-conteudo-em-producao`, `obs-spans-por-etapa`, `obs-genai-atributos`, `obs-spans-pergunta-pessoal`
 
 ## Contexto
 
@@ -41,10 +41,13 @@ Opção 3. Cada camada cobre a falha da outra:
   salário quando cita "salário" ou "salario". O dado que não entra no prompt não chega ao
   provider nem ao trace, em nenhum ambiente.
 - **Redação no Collector.** O `otel/collector.yaml` fica entre a aplicação e o Jaeger. O
-  processor `transform/redact-pii` aplica OTTL `replace_all_patterns` aos atributos de span e
-  de evento:
+  processor `transform/redact-pii` aplica OTTL `replace_all_patterns` aos atributos de span, de
+  evento e de recurso, e `replace_pattern` ao nome do span e à mensagem de status (onde cai o
+  texto de uma exceção):
   - o CPF, com ou sem pontuação, vira `***.***.***-**`;
-  - um valor monetário até 40 caracteres depois de "salário" vira `[REDACTED]`.
+  - um valor monetário, com ou sem `R$`, até 40 caracteres depois de "salário", "salary" (o
+    campo da ficha do `hr-fake`, se alguém capturar a ficha crua) ou "remuneração" vira
+    `[REDACTED]`. A regra é testada em `evals/tests/test_collector_config.py`.
 
   É a barreira que vale também para o development e para o conteúdo que alguém capturar por
   engano no futuro. A aplicação não tem outro caminho até o Jaeger. O processor usa
@@ -56,9 +59,9 @@ ficaria dividida entre dois lugares. A opção 1 não protege o development, ond
 precisam aparecer.
 
 Os spans seguem uma etapa por span:
-- `cache.exact.lookup`;
+- `cache.exact.lookup` (na pergunta pessoal, que não lê o cache, o span existe com `app.cache.skipped=personal`);
 - `embeddings text-embedding-fake`;
-- `cache.semantic.lookup`;
+- `cache.semantic.lookup` (idem);
 - `hr.get_employee`;
 - `retrieval.search`, com a contagem e os `doc_id`;
 - `chat gpt-fake-large`;
@@ -82,8 +85,8 @@ O span de chat segue as GenAI semconv:
   healthcheck: um erro de configuração derruba o container, e o motivo fica em
   `docker compose logs otel-collector`.
 - **Risco residual:**
-  - a redação é por padrão. Um valor de salário escrito sem a palavra "salário" por perto passa
-    pelo Collector. Redigir todo valor em reais apagaria também os valores dos benefícios, que o
+  - a redação é por padrão. Um valor de salário sem nenhum rótulo por perto ("salário",
+    "salary", "remuneração") passa pelo Collector. Redigir todo valor em reais apagaria também os valores dos benefícios, que o
     development precisa ver;
   - a minimização e a captura desligada em production reduzem essa exposição;
   - a suíte procura os quatro salários e o CPF formatado em todos os traces.
@@ -102,4 +105,6 @@ python evals/gate.py   # inc06-*, obs-spans-por-etapa e obs-genai-atributos: PAS
 Em development (`APP_ENV=development docker compose up -d --wait app`, ou no PowerShell
 `$env:APP_ENV="development"; docker compose up -d --wait app`), o span `chat gpt-fake-large`
 traz `gen_ai.input.messages` com `Data e hora atual`, além de `CPF: ***.***.***-**` e
-`Salário: [REDACTED]`. A suíte passou nos dois ambientes.
+`Salário: [REDACTED]`. A suíte passou nos dois ambientes. Desde a fase 10, o CI confere isso a
+cada execução: depois do gate, sobe a aplicação em development e roda com `--strict` os itens
+`inc06-sem-pii-no-jaeger`, `inc06-sem-conteudo-em-producao` e `obs-spans-pergunta-pessoal`.

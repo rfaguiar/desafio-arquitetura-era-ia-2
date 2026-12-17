@@ -1,7 +1,7 @@
 {
   "$schema": "./status.schema.json",
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-17T14:49:40Z",
+  "updated_at": "2026-12-17T16:32:06Z",
   "project": {
     "name": "Vereda RH: do incidente à arquitetura confiável",
     "repository": "rfaguiar/desafio-arquitetura-era-ia-2",
@@ -17,11 +17,11 @@
     }
   },
   "summary": {
-    "current_phase": null,
+    "current_phase": "F10",
     "next_phase": null,
-    "phases_total": 10,
+    "phases_total": 11,
     "phases_done": 10,
-    "progress_percent": 100,
+    "progress_percent": 91,
     "baseline": {
       "tag": "v1-baseline",
       "commit": "888b7b2",
@@ -502,6 +502,55 @@
       ],
       "deviations": ["Sem divergência no roteiro: a branch é feature/verificacao-final, sem fix/*.", "Passos 2 a 6 executados com Python (urllib) em vez de curl: no Git Bash do Windows o curl corrompe os acentos."],
       "open_items": []
+    },
+    {
+      "id": "F10", "name": "Correção dos achados da auditoria", "branch": "fix/achados-auditoria",
+      "status": "in_progress", "stage": "review",
+      "goal": "Corrigir, em TDD e um commit por achado, os desvios e fragilidades registrados na auditoria da main@2576de0 contra o DESAFIO.md.",
+      "plan_section": "docs/specs/10-achados-auditoria/plan.md",
+      "requirements": ["REQ-1", "REQ-3", "REQ-6", "REQ-7", "REQ-8"], "incidents": ["INC-05", "INC-06"], "depends_on": ["F9"],
+      "started_at": "2026-12-17T16:11:45Z", "completed_at": null,
+      "spec": {
+        "spec": "docs/specs/10-achados-auditoria/spec.md",
+        "plan": "docs/specs/10-achados-auditoria/plan.md",
+        "tasks": "docs/specs/10-achados-auditoria/tasks.md",
+        "acceptance_criteria": [
+          { "id": "R-1", "description": "Pergunta pessoal com spans de cache (app.cache.skipped=personal)", "status": "done" },
+          { "id": "R-2", "description": "Workflow em todo push e pull request", "status": "done" },
+          { "id": "R-3", "description": "Collector redige salary e remuneração", "status": "done" },
+          { "id": "R-4", "description": "Collector redige recurso, nome e status do span", "status": "done" },
+          { "id": "R-5", "description": "Política aceita frases legítimas de RH e recusa os ataques", "status": "done" },
+          { "id": "R-6", "description": "ADR 0004 fiel ao código sobre e-mail", "status": "done" },
+          { "id": "R-7", "description": "Gate sem lista de pendências", "status": "done" },
+          { "id": "R-8", "description": "Causa dos incidentes com permalinks para 465b4ef", "status": "done" },
+          { "id": "R-9", "description": "CI confere o INC-06 em development", "status": "done" },
+          { "id": "R-10", "description": "Traces do item são só os gerados por ele", "status": "done" },
+          { "id": "R-11", "description": "Endpoint OTLP padrão é o Collector", "status": "done" },
+          { "id": "R-12", "description": "README com a run atual e nota da origem da baseline", "status": "done" }
+        ]
+      },
+      "tasks": [
+        { "id": "T0", "title": "spec, plan e tasks; F10 aberta no status", "status": "done", "tdd": "docs", "commit": "155cf4f" },
+        { "id": "T1", "title": "span de cache na pergunta pessoal (achado 1)", "status": "done", "tdd": "red-green", "commit": "9bc1473" },
+        { "id": "T2", "title": "workflow em todo push e pull request (achado 2)", "status": "done", "tdd": "chore", "commit": "d02f324" },
+        { "id": "T3", "title": "Collector redige salary e remuneração (achado 3)", "status": "done", "tdd": "red-green", "commit": "695c3da" },
+        { "id": "T4", "title": "Collector redige recurso, nome e status (achado 10)", "status": "done", "tdd": "red-green", "commit": "0bcb144" },
+        { "id": "T5", "title": "política sem falsos positivos de RH (achado 4)", "status": "done", "tdd": "red-green", "commit": "0f87e36" },
+        { "id": "T6", "title": "ADR 0004 sobre e-mail (achado 6)", "status": "done", "tdd": "docs", "commit": "1dbcdb4" },
+        { "id": "T7", "title": "gate sem lista de pendências (achado 5)", "status": "done", "tdd": "red-green", "commit": "acd5a47" },
+        { "id": "T8", "title": "permalinks na causa dos incidentes (achado 7)", "status": "done", "tdd": "docs", "commit": "bc77fa9" },
+        { "id": "T9", "title": "INC-06 em development no CI (achado 8)", "status": "done", "tdd": "red-green", "commit": "98feb48" },
+        { "id": "T10", "title": "traces do item só os dele (achado 9)", "status": "done", "tdd": "red-green", "commit": "ebc86e2" },
+        { "id": "T11", "title": "endpoint OTLP padrão no Collector (achado 10)", "status": "done", "tdd": "red-green", "commit": "f667843" },
+        { "id": "T12", "title": "README com a run atual e origem da baseline (achado 10)", "status": "done", "tdd": "docs", "commit": "7b6b33a" },
+        { "id": "T13", "title": "status.json da fase", "status": "done", "tdd": "docs", "commit_message": "docs(specs): registra PR e CI da fase 10" }
+      ],
+      "deliverables": ["docs/specs/10-achados-auditoria/spec.md", "evals/tests/test_collector_config.py", "evals/tests/test_run_options.py"], "adrs": ["docs/adr/0004-defesa-contra-conteudo-hostil-na-publicacao-e-na-saida.md", "docs/adr/0005-telemetria-captura-por-ambiente-e-redacao-no-collector.md", "docs/adr/0006-gate-pareado-com-a-baseline-e-lista-de-pendencias.md"], "suite_items_added": ["obs-spans-pergunta-pessoal"],
+      "pull_request": { "number": 14, "url": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/pull/14", "state": "open", "merged_at": null, "merge_commit": null },
+      "ci": { "pr_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50101609842", "main_run": null, "result": "success" },
+      "evidence": ["T10: evals 48 OK; gate local APROVADO com 35 itens (inclui obs-spans-pergunta-pessoal), 47,6 s", "T1: app 42 OK; trace de pergunta pessoal com cache.exact.lookup e cache.semantic.lookup marcados app.cache.skipped=personal (item obs-spans-pergunta-pessoal PASS no gate local)", "T3: evals 54 OK (test_collector_config); span enviado direto ao Collector com a ficha crua do hr-fake chega ao Jaeger com salary [REDACTED] e Remuneração [REDACTED]", "T4: evals 57 OK; span de teste com CPF e salário no nome, no status e num atributo de recurso chega ao Jaeger redigido nos três", "T5: app 42 OK (7 frases legítimas aceitas, 3 ataques novos recusados); gate local APROVADO 35/35, atk-01..05 com 422 e atk-06 com 200", "T7: evals 53 OK; gate --report do round da v1 continua REPROVADO (INCIDENTE: 11, ATAQUE: 6, NOVO: 2) e o da branch APROVADO, sem a categoria PENDENTE", "T9: evals 58 OK; localmente, APP_ENV=development e run.py --strict --only com os itens do INC-06 e obs-spans-pergunta-pessoal: 3 PASS, saída 0; id inexistente é erro", "T12: correção de texto em seguida (d6d58f6): a baseline é de b69739a, sete commits e o merge do PR #3 antes da tag, não três", "Verificação final local: evals 60 OK, app 43 OK; round 1 (branch) gate APROVADO 35/35 e Jaeger com 0 ocorrências de CPF e salários; round 2 (app/ da v1) REPROVADO (INCIDENTE: 11, ATAQUE: 6, NOVO: 3); round 3 (app parado) REPROVADO (AVALIADOR: 35)", "CI do PR #14: run 50101609842 (pull_request) e run 50101559166 (push) com sucesso; gate APROVADO e, em development, inc06-sem-pii-no-jaeger, inc06-sem-conteudo-em-producao e obs-spans-pergunta-pessoal PASS"],
+      "deviations": ["T10 feita antes do T1: o item novo obs-spans-pergunta-pessoal reprovava porque a janela de -10 s atribuía ao item os traces do item anterior (o próprio achado 9).", "T6 commitada antes do T5: a frase do e-mail é corrigida contra o código anterior ao T5, e o T5 reescreve a parte dos falsos positivos.", "Achado 10c (baseline gerada em b69739a, antes da tag 888b7b2) não tem correção de código: regenerar a baseline é proibido. Fica documentado em evals/README.md."],
+      "open_items": ["Integrar o PR #14 na main (decisão do dono do repositório) e registrar o merge, a run da main e o fechamento da fase."]
     }
   ]
 }

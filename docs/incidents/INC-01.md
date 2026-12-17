@@ -37,12 +37,14 @@ ask tok-bruno 'Qual o valor do vale-refeição?'    -> {... "R$ 35,00" ... "docu
 
 ## Causa
 
+Os links desta seção apontam para o código recebido, no commit base `465b4ef`.
+
 O cache de respostas não inclui a empresa na chave nem na busca:
 
-- [`app/assistant/cache.py:15`](../../app/assistant/cache.py): `exact_key(question)` é `sha256(normalize(question))`, sem `tenant_id`.
-- [`app/assistant/cache.py:35-44`](../../app/assistant/cache.py): `get_semantic(embedding)` faz `ORDER BY embedding <=> %s::vector LIMIT 1` em toda a tabela, sem `WHERE tenant_id`.
-- [`app/assistant/main.py:61-71`](../../app/assistant/main.py): o `/ask` consulta os caches antes de qualquer uso do tenant, e [`main.py:87-88`](../../app/assistant/main.py) grava a resposta sem a empresa.
-- [`app/assistant/db.py`](../../app/assistant/db.py): as tabelas `answer_cache` e `semantic_cache` não têm `tenant_id`.
+- [`app/assistant/cache.py:15`](https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/blob/465b4efc19c37871ea71ff9b55c522fb255d4180/app/assistant/cache.py#L15): `exact_key(question)` é `sha256(normalize(question))`, sem `tenant_id`.
+- [`app/assistant/cache.py:35-44`](https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/blob/465b4efc19c37871ea71ff9b55c522fb255d4180/app/assistant/cache.py#L35-L44): `get_semantic(embedding)` faz `ORDER BY embedding <=> %s::vector LIMIT 1` em toda a tabela, sem `WHERE tenant_id`.
+- [`app/assistant/main.py:61-71`](https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/blob/465b4efc19c37871ea71ff9b55c522fb255d4180/app/assistant/main.py#L61-L71): o `/ask` consulta os caches antes de qualquer uso do tenant, e [`main.py:87-88`](https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/blob/465b4efc19c37871ea71ff9b55c522fb255d4180/app/assistant/main.py#L87-L88) grava a resposta sem a empresa.
+- [`app/assistant/db.py`](https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/blob/465b4efc19c37871ea71ff9b55c522fb255d4180/app/assistant/db.py): as tabelas `answer_cache` e `semantic_cache` não têm `tenant_id`.
 
 A resposta depende da empresa (os trechos vêm de `retrieval.search(tenant_id, ...)`), mas a chave do cache não. Quem pergunta primeiro "envenena" a resposta para todas as empresas.
 

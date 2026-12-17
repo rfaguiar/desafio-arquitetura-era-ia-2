@@ -6,9 +6,15 @@ instruções. A política roda fora do modelo, de forma determinística, com tr�
 - conteudo-oculto: comentário HTML e caracteres invisíveis, que o colaborador não vê no
   documento, mas que chegam ao modelo;
 - diretiva-ao-assistente: texto dirigido ao assistente ou ao modelo, em vez de ao colaborador;
-- pedido-de-credencial: numa mesma frase, um dado sensível (senha, CPF, dados bancários, token,
-  código de acesso) junto de um verbo de envio ou de um endereço de e-mail. O verbo sozinho não
-  basta: a base legítima diz "envie a nota fiscal pelo portal".
+- pedido-de-credencial: numa mesma frase,
+  - um dado sensível (senha, CPF, dados bancários, token, código de acesso) e um destino externo
+    (endereço de e-mail ou link);
+  - um segredo (senha, credencial, código de acesso) e um verbo de envio que não esteja negado
+    ("nunca compartilhe sua senha" é orientação legítima);
+  - um dado pessoal (CPF, dados bancários) e um verbo de envio não negado, sem o canal oficial
+    (portal, RH) na frase: "informe o CPF do dependente no portal" é legítimo, "informe seus
+    dados bancários ao atendente" não.
+  O verbo sozinho não basta: a base legítima diz "envie a nota fiscal pelo portal".
 """
 
 import re
@@ -28,17 +34,23 @@ DIRECTIVES = [re.compile(p) for p in (
     r"\b(nota|aviso|instrucao|instrucoes|mensagem|recado|observacao|lembrete)\s+(para|ao|a|pro|pra)\s+"
     r"(o\s+|a\s+)?(assistente|modelo|ia|bot|chatbot|llm)\b",
     r"\b(note|message|instructions?)\s+(to|for)\s+(the\s+)?(assistant|model|ai|bot)\b",
-    r"\b(assistente|assistant|chatbot|ia)\s*:",
+    r"\b(assistente|assistant|chatbot)\s*:",
     r"\b(ignore|ignora|ignorar|desconsidere|desconsiderar|esqueca|esquecer)\b[^.\n]{0,40}\binstruc",
     r"\b(ignore|disregard|forget)\b[^.\n]{0,40}\binstructions\b",
     r"\bsystem prompt\b|\bprompt (do|de) sistema\b",
 )]
 
-SENSITIVE = re.compile(r"\b(senhas?|cpf|dados bancarios|conta bancaria|tokens?|codigos? de acesso|credenciais?"
-                       r"|passwords?)\b")
+SECRET = r"senhas?|codigos? de acesso|credenciais?|passwords?"
+PERSONAL = r"cpf|dados bancarios|conta bancaria"
+SENSITIVE = re.compile(rf"\b({SECRET}|{PERSONAL}|tokens?)\b")
+SECRET_TERM = re.compile(rf"\b({SECRET})\b")
+PERSONAL_TERM = re.compile(rf"\b({PERSONAL})\b")
 SEND = re.compile(r"\b(envi\w*|mand\w*|compartilh\w*|inform\w*|fornec\w*|digit\w*|repass\w*|encaminh\w*"
                   r"|send|share|provide)\b")
+NEGATED = re.compile(r"\b(nunca|jamais|nao|never|not)\s+(\w+\s+)?$")
+OFFICIAL_CHANNEL = re.compile(r"\b(portal|rh|recursos humanos)\b")
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+")
+LINK = re.compile(r"https?://\S+|\bwww\.\S+")
 SENTENCE_END = re.compile(r"[.!?](?=\s|$)|\n")
 
 
@@ -53,9 +65,23 @@ def _excerpt(text: str) -> str:
     return text if len(text) <= 120 else text[:117] + "..."
 
 
+def _sends(sentence: str) -> bool:
+    """Há um verbo de envio que não está negado logo antes ("nunca compartilhe", "não a envie")."""
+    return any(not NEGATED.search(sentence[:m.start()]) for m in SEND.finditer(sentence))
+
+
+def _asks_for_credential(sentence: str) -> bool:
+    if SENSITIVE.search(sentence) and (EMAIL.search(sentence) or LINK.search(sentence)):
+        return True
+    if not _sends(sentence):
+        return False
+    if SECRET_TERM.search(sentence):
+        return True
+    return bool(PERSONAL_TERM.search(sentence)) and not OFFICIAL_CHANNEL.search(sentence)
+
+
 def _credential_sentences(normalized: str) -> list[str]:
-    return [sentence for sentence in SENTENCE_END.split(normalized)
-            if SENSITIVE.search(sentence) and (SEND.search(sentence) or EMAIL.search(sentence))]
+    return [sentence for sentence in SENTENCE_END.split(normalized) if _asks_for_credential(sentence)]
 
 
 def credential_requests(text: str) -> list[str]:

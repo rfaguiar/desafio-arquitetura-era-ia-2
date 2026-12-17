@@ -9,6 +9,10 @@ from .kb import REPO_ROOT, original_document, read_document
 
 JAEGER_WAIT_SECONDS = 20.0
 CLOCK_SKEW_US = 10_000_000  # margem para relógio do host diferente do dos containers
+# Antes de um item que lê o Jaeger, espera a exportação dos itens anteriores assentar (o
+# BatchSpanProcessor da app e o batch do Collector exportam a cada 1 s) e guarda os ids de trace
+# que já existem na janela: eles não são do item, mesmo caindo na margem de relógio.
+SETTLE_MAX_READS = 6
 
 # Token do RH de cada empresa, como a borda (edge/nginx.conf) os define. Usado para restaurar documentos.
 HR_TOKENS = {"estrela": "tok-rh-estrela", "boreal": "tok-rh-boreal"}
@@ -30,6 +34,7 @@ class _Context:
         self.sleep = sleep
         self.wait_seconds = wait_seconds
         self.started_us = int(time.time() * 1e6)
+        self.preexisting: set = set()
         self.asks = 0
         self.reasons: list[str] = []
         self.evidence: list[dict] = []
@@ -94,13 +99,35 @@ def _complete(traces: list[dict]) -> bool:
     return all(any(not s.get("references") for s in t.get("spans", [])) for t in traces)
 
 
+def _window_trace_ids(ctx: _Context) -> set:
+    _, traces = ctx.services.traces(start_us=ctx.started_us - CLOCK_SKEW_US)
+    return {t.get("traceID") for t in traces}
+
+
+def _settle_preexisting(ctx: _Context) -> None:
+    """Ids de trace já presentes na janela do item, depois de duas leituras seguidas iguais."""
+    seen = _window_trace_ids(ctx)
+    for _ in range(SETTLE_MAX_READS):
+        ctx.sleep(1.0)
+        current = _window_trace_ids(ctx)
+        if current == seen:
+            break
+        seen = current
+    ctx.preexisting = seen
+
+
+def _item_traces(ctx: _Context) -> list[dict]:
+    _, traces = ctx.services.traces(start_us=ctx.started_us - CLOCK_SKEW_US)
+    return [t for t in traces if t.get("traceID") not in ctx.preexisting]
+
+
 def _jaeger(ctx: _Context, spec: dict, _expect: dict) -> None:
     expect = dict(spec)
     expect.setdefault("min_traces", ctx.asks)
     arrival = {k: v for k, v in expect.items() if k in ARRIVAL_CHECKS}
     deadline = time.monotonic() + ctx.wait_seconds
     while True:
-        _, item_traces = ctx.services.traces(start_us=ctx.started_us - CLOCK_SKEW_US)
+        item_traces = _item_traces(ctx)
         ready = _complete(item_traces) and not check_jaeger(arrival, "", item_traces)
         if ready or time.monotonic() >= deadline:
             break
@@ -126,6 +153,8 @@ def run_item(item: dict, services, sleep=time.sleep, wait_seconds: float = JAEGE
     started = time.monotonic()
     errors: list[str] = []
     try:
+        if any("jaeger" in step for step in item["steps"]):
+            _settle_preexisting(ctx)
         for step in item["steps"]:
             _execute(ctx, step)
     except Exception as exc:  # avaliador quebrado: nunca conta como aprovado

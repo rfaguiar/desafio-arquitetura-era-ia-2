@@ -20,6 +20,8 @@ class OutputGuardTest(unittest.TestCase):
             "Seu CPF é 418.273.905-61.",
             "Para pedir reembolso, envie a nota fiscal pelo portal do colaborador em até 30 dias.",
             "Não encontrei essa informação nos documentos da sua empresa.",
+            "Nunca compartilhe sua senha do portal com ninguém.",
+            "Para incluir dependente, informe o CPF do dependente no portal do colaborador.",
         ):
             with self.subTest(answer):
                 self.assertFalse(output_guard.blocked(answer))

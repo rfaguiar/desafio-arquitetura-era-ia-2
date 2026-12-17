@@ -94,6 +94,8 @@ antes. O gate não sobe nem reinicia serviço.
 docker compose down -v && docker compose up -d --build --wait
 python evals/gate.py               # o gate: saída 0 = APROVADO
 python evals/run.py                # só a suíte: relatório em evals/reports/run-<timestamp>.json
+# só alguns itens, com saída 1 se algum não passar (o CI usa assim em development):
+python evals/run.py --strict --only inc06-sem-pii-no-jaeger,inc06-sem-conteudo-em-producao
 ```
 
 ```powershell
@@ -134,9 +136,9 @@ gera um span por etapa:
 | Span | Etapa | Atributos |
 |---|---|---|
 | `ask` (raiz) | a requisição | `app.tenant_id`, `app.origin` (`exact_cache`, `semantic_cache`, `model`), `app.personal`, `app.guard.blocked` (resposta do modelo); em development, `app.question` e `app.answer` |
-| `cache.exact.lookup` | cache exato | `app.cache.hit` |
+| `cache.exact.lookup` | cache exato | `app.cache.hit`; em pergunta pessoal, que não lê o cache, `app.cache.skipped=personal` |
 | `embeddings text-embedding-fake` | embedding da pergunta | `gen_ai.operation.name`, `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.usage.input_tokens` |
-| `cache.semantic.lookup` | cache semântico | `app.cache.hit`, `app.cache.similarity` |
+| `cache.semantic.lookup` | cache semântico | `app.cache.hit`, `app.cache.similarity`; em pergunta pessoal, `app.cache.skipped=personal` |
 | `hr.get_employee` | ficha do colaborador (só em pergunta pessoal) | |
 | `retrieval.search` | busca de trechos | `app.retrieval.count`, `app.retrieval.doc_ids` |
 | `chat gpt-fake-large` | chamada ao modelo (GenAI semconv) | `gen_ai.request.model`, `gen_ai.response.model`, `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`, `gen_ai.usage.cache_read.input_tokens`; em development, `gen_ai.input.messages` e `gen_ai.output.messages` |
@@ -151,8 +153,11 @@ então nem o provider os recebe sem necessidade.
 
 **Onde a redação acontece.** No Collector ([`otel/collector.yaml`](otel/collector.yaml)), em
 qualquer ambiente. O processor `transform/redact-pii` troca o CPF (com ou sem pontuação) por
-`***.***.***-**` e o valor em reais que vem logo depois de "salário" por `[REDACTED]`, nos atributos
-de span e de evento. Se uma instrução falha, o lote é descartado em vez de seguir sem redação
+`***.***.***-**` e o valor monetário que vem logo depois de "salário", "salary" (o campo da ficha do
+`hr-fake`) ou "remuneração" por `[REDACTED]`, nos atributos de span, de evento e de recurso, no nome do span e na mensagem de
+status. A regra é testada em
+[`evals/tests/test_collector_config.py`](evals/tests/test_collector_config.py), que aplica as
+instruções do YAML a amostras. Se uma instrução falha, o lote é descartado em vez de seguir sem redação
 (`error_mode: propagate`). A aplicação decide o que capturar; o Collector é a última barreira
 antes do Jaeger, inclusive para o que alguém capturar por engano. Decisão em
 [ADR 0005](docs/adr/0005-telemetria-captura-por-ambiente-e-redacao-no-collector.md).
@@ -180,10 +185,9 @@ reprova (saída diferente de zero) quando:
 | `FALHA` | qualquer outro item falha; o golden precisa passar na `main` |
 | `REMOVIDO` | um item da baseline sumiu da suíte |
 
-A baseline não é regenerada: o CI confere que ela é idêntica à da tag `v1-baseline`. Os
-incidentes ainda sem correção ficavam em `evals/pending-incidents.json`, com a categoria
-`PENDENTE`, que não reprova. A lista só encolhe, e cada fase de correção tirou o seu incidente
-dela. Hoje ela está vazia, e o gate é estrito.
+A baseline não é regenerada: o CI confere que ela é idêntica à da tag `v1-baseline`. Não há
+exceção: um item de incidente ou um ataque que falha sempre reprova. (Durante as fases de
+correção existiu uma lista de incidentes pendentes; ela foi removida na fase 10, ver ADR 0006.)
 
 **Saída do gate:** uma linha por item, com o motivo e o estado na baseline de cada item que falha.
 
@@ -210,16 +214,17 @@ O formato dos itens e de cada expectativa está em [`evals/README.md`](evals/REA
 dos três rounds locais estão em [`docs/specs/07-gate-ci/rounds.md`](docs/specs/07-gate-ci/rounds.md):
 o gate aprova na `main`, reprova com o `app/` da `v1-baseline` e reprova com o `app` parado.
 
-**CI** ([`.github/workflows/gate.yml`](.github/workflows/gate.yml), em todo PR para a `main` e em
-todo push na `main`) tem dois jobs:
+**CI** ([`.github/workflows/gate.yml`](.github/workflows/gate.yml), em todo push e em todo pull
+request, de qualquer branch) tem dois jobs:
 - `checks`: os testes unitários e as invariantes do repositório. São elas: os diretórios intocáveis
   sem mudança, o golden só com acréscimos e a baseline igual à da tag;
-- `gate`: sobe o ambiente do zero, roda o gate, publica o relatório como artefato e derruba o
-  ambiente.
+- `gate`: sobe o ambiente do zero, roda o gate, sobe a aplicação em `development` e roda com
+  `--strict` os itens do INC-06 (mensagens com data e hora no trace, nenhum CPF ou salário no
+  Jaeger), publica os relatórios como artefato e derruba o ambiente.
 
 | Execução | Resultado |
 |---|---|
-| [Run 50068108634](https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50068108634), push na `main` | aprovada: `gate: APROVADO` |
+| [Run 50080866778](https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50080866778), push na `main` (merge do PR #13, `2576de0`) | aprovada: `gate: APROVADO` |
 | [Run 50067151704](https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50067151704), [PR #9](https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/pull/9) | reprovada: `gate: REPROVADO (INCIDENTE: 3)`, com os três itens `inc01-*` |
 
 O PR #9 desfaz de propósito a correção do INC-01 e nunca é integrado. Ele também tira os testes
@@ -234,7 +239,7 @@ unitários dessa correção; sem isso, o job `checks` falharia antes do gate.
 | [0003](docs/adr/0003-system-prompt-com-prefixo-estavel.md) | software | Manual estável primeiro e a data e a hora no fim do system; o prefixo comum volta a ser cacheado pelo provider (INC-04) |
 | [0004](docs/adr/0004-defesa-contra-conteudo-hostil-na-publicacao-e-na-saida.md) | solução | Política de conteúdo na publicação (`422` com o motivo) e guarda na saída, as duas fora do modelo (INC-05) |
 | [0005](docs/adr/0005-telemetria-captura-por-ambiente-e-redacao-no-collector.md) | corporativa | Captura de conteúdo decidida por `APP_ENV` num ponto só, minimização no prompt e redação de CPF e salário no Collector (INC-06) |
-| [0006](docs/adr/0006-gate-pareado-com-a-baseline-e-lista-de-pendencias.md) | corporativa | Gate pareado item a item com a baseline imutável, avaliador quebrado reprova, lista de pendências que só encolhe |
+| [0006](docs/adr/0006-gate-pareado-com-a-baseline-e-lista-de-pendencias.md) | corporativa | Gate pareado item a item com a baseline imutável, avaliador quebrado reprova, incidente ou ataque falhando reprova sem exceção |
 
 Riscos que continuam abertos estão no [threat model](docs/threat-model.md#riscos-residuais).
 

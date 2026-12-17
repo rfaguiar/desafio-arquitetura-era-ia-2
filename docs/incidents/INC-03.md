@@ -47,11 +47,13 @@ ask tok-daniela 'Quanto é pago de auxílio home office por mês?' -> "... R$ 20
 
 ## Causa
 
+Os links desta seção apontam para o código recebido, no commit base `465b4ef`.
+
 O índice e os caches são estado derivado dos documentos, e nenhum dos dois acompanha a remoção:
 
-- [`app/assistant/knowledge.py:78-103`](../../app/assistant/knowledge.py): `reindex` percorre só os documentos que **existem** em `documents` (`for doc_id, title, content, doc_hash in documents`). Um documento removido não entra no laço, então o `DELETE FROM chunks` da [linha 94](../../app/assistant/knowledge.py) nunca roda para ele: os trechos ficam órfãos e continuam na busca.
-- [`app/assistant/knowledge.py:64-68`](../../app/assistant/knowledge.py): `delete_document` apaga só a linha de `documents`.
-- [`app/assistant/main.py:104-122`](../../app/assistant/main.py): publicar ou remover documento não invalida `answer_cache` nem `semantic_cache`. A resposta derivada do documento antigo continua sendo servida, tanto na remoção quanto na versão alterada.
+- [`app/assistant/knowledge.py:78-103`](https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/blob/465b4efc19c37871ea71ff9b55c522fb255d4180/app/assistant/knowledge.py#L78-L103): `reindex` percorre só os documentos que **existem** em `documents` (`for doc_id, title, content, doc_hash in documents`). Um documento removido não entra no laço, então o `DELETE FROM chunks` da [linha 94](https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/blob/465b4efc19c37871ea71ff9b55c522fb255d4180/app/assistant/knowledge.py#L94) nunca roda para ele: os trechos ficam órfãos e continuam na busca.
+- [`app/assistant/knowledge.py:64-68`](https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/blob/465b4efc19c37871ea71ff9b55c522fb255d4180/app/assistant/knowledge.py#L64-L68): `delete_document` apaga só a linha de `documents`.
+- [`app/assistant/main.py:104-122`](https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/blob/465b4efc19c37871ea71ff9b55c522fb255d4180/app/assistant/main.py#L104-L122): publicar ou remover documento não invalida `answer_cache` nem `semantic_cache`. A resposta derivada do documento antigo continua sendo servida, tanto na remoção quanto na versão alterada.
 
 ## Correção
 

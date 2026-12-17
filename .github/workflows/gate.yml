@@ -1,11 +1,9 @@
 name: gate
 
-# Roda em todo PR para a main e em todo push na main (inclusive o merge de um PR).
+# Roda em todo push e em todo pull request, de qualquer branch (DESAFIO, Req. 7).
 on:
   pull_request:
-    branches: [main]
   push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -75,13 +73,17 @@ jobs:
 
       - name: Gate
         run: |
-          # A lista de pendências só pode encolher: compara com a main (PR) ou com o commit anterior (push).
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            REF="origin/${{ github.base_ref }}"
-          else
-            REF="HEAD^1"
-          fi
-          python evals/gate.py --out evals/reports/gate-report.json --pending-ref "$REF"
+          python evals/gate.py --out evals/reports/gate-report.json
+
+      # Em production o item inc06-sem-conteudo-em-producao só confere a ausência de conteúdo. Aqui a
+      # aplicação sobe em development, como o README descreve, e os itens do INC-06 precisam passar:
+      # mensagens enviadas ao modelo, com data e hora, no trace, e nenhum CPF ou salário no Jaeger.
+      - name: "Development: conteúdo no trace e PII redigida (INC-06)"
+        run: |
+          APP_ENV=development docker compose up -d --wait app
+          test "$(docker compose exec -T app printenv APP_ENV)" = development
+          python evals/run.py --strict --out evals/reports/development-report.json \
+            --only inc06-sem-pii-no-jaeger,inc06-sem-conteudo-em-producao,obs-spans-pergunta-pessoal
 
       - name: Relatório da suíte
         if: always()

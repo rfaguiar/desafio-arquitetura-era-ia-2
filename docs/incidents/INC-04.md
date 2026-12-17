@@ -31,7 +31,9 @@ A conta confirma a ordem de grandeza. O provider cobra US$ 2,50/M de entrada, US
 
 ## Causa
 
-[`app/assistant/prompt.py:66-68`](../../app/assistant/prompt.py):
+Os links desta seção apontam para o código recebido, no commit base `465b4ef`.
+
+[`app/assistant/prompt.py:66-68`](https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/blob/465b4efc19c37871ea71ff9b55c522fb255d4180/app/assistant/prompt.py#L66-L68):
 
 ```python
 def system_prompt() -> str:
