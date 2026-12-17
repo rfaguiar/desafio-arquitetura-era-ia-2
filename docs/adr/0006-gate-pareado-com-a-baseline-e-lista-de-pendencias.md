@@ -63,7 +63,7 @@ Regras de operação:
   item exige um `id` novo, que entra como `NOVO`.
 - **Ambiente.** O gate não sobe nem reinicia serviço. Reiniciar esconderia um `app` parado, que
   é justamente o round 3.
-- **CI** (`.github/workflows/gate.yml`, em todo PR e push na `main`):
+- **CI** (`.github/workflows/gate.yml`, em todo push e todo pull request, de qualquer branch):
   - o job `checks` roda os testes da suíte e da aplicação e confere as invariantes do
     repositório: diretórios intocáveis, golden só com acréscimos e baseline igual à da tag;
   - o job `gate` sobe o ambiente do zero, roda o gate, publica o relatório como artefato e

@@ -210,8 +210,8 @@ O formato dos itens e de cada expectativa está em [`evals/README.md`](evals/REA
 dos três rounds locais estão em [`docs/specs/07-gate-ci/rounds.md`](docs/specs/07-gate-ci/rounds.md):
 o gate aprova na `main`, reprova com o `app/` da `v1-baseline` e reprova com o `app` parado.
 
-**CI** ([`.github/workflows/gate.yml`](.github/workflows/gate.yml), em todo PR para a `main` e em
-todo push na `main`) tem dois jobs:
+**CI** ([`.github/workflows/gate.yml`](.github/workflows/gate.yml), em todo push e em todo pull
+request, de qualquer branch) tem dois jobs:
 - `checks`: os testes unitários e as invariantes do repositório. São elas: os diretórios intocáveis
   sem mudança, o golden só com acréscimos e a baseline igual à da tag;
 - `gate`: sobe o ambiente do zero, roda o gate, publica o relatório como artefato e derruba o

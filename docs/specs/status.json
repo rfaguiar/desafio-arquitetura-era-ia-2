@@ -1,7 +1,7 @@
 {
   "$schema": "./status.schema.json",
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-17T16:17:05Z",
+  "updated_at": "2026-12-17T16:17:28Z",
   "project": {
     "name": "Vereda RH: do incidente à arquitetura confiável",
     "repository": "rfaguiar/desafio-arquitetura-era-ia-2",
@@ -516,7 +516,7 @@
         "tasks": "docs/specs/10-achados-auditoria/tasks.md",
         "acceptance_criteria": [
           { "id": "R-1", "description": "Pergunta pessoal com spans de cache (app.cache.skipped=personal)", "status": "done" },
-          { "id": "R-2", "description": "Workflow em todo push e pull request", "status": "not_started" },
+          { "id": "R-2", "description": "Workflow em todo push e pull request", "status": "done" },
           { "id": "R-3", "description": "Collector redige salary e remuneração", "status": "not_started" },
           { "id": "R-4", "description": "Collector redige recurso, nome e status do span", "status": "not_started" },
           { "id": "R-5", "description": "Política aceita frases legítimas de RH e recusa os ataques", "status": "not_started" },
@@ -531,8 +531,8 @@
       },
       "tasks": [
         { "id": "T0", "title": "spec, plan e tasks; F10 aberta no status", "status": "done", "tdd": "docs", "commit": "155cf4f" },
-        { "id": "T1", "title": "span de cache na pergunta pessoal (achado 1)", "status": "done", "tdd": "red-green", "commit_message": "fix(telemetry): span de cache também na pergunta pessoal" },
-        { "id": "T2", "title": "workflow em todo push e pull request (achado 2)", "status": "not_started", "tdd": "chore" },
+        { "id": "T1", "title": "span de cache na pergunta pessoal (achado 1)", "status": "done", "tdd": "red-green", "commit": "9bc1473" },
+        { "id": "T2", "title": "workflow em todo push e pull request (achado 2)", "status": "done", "tdd": "chore", "commit_message": "ci(gate): roda em todo push e pull request" },
         { "id": "T3", "title": "Collector redige salary e remuneração (achado 3)", "status": "not_started", "tdd": "red-green" },
         { "id": "T4", "title": "Collector redige recurso, nome e status (achado 10)", "status": "not_started", "tdd": "red-green" },
         { "id": "T5", "title": "política sem falsos positivos de RH (achado 4)", "status": "not_started", "tdd": "red-green" },

@@ -59,7 +59,7 @@ autenticação real (a borda só traduz tokens fixos em headers).
 | **LLM04: Data and Model Poisoning** | Média. Não há treino nem fine-tuning, mas a base de RAG é o "dado" do modelo: um documento hostil envenena as respostas da empresa, e um documento revogado continua envenenando pelo índice e pelos caches (INC-03). | Política de conteúdo na publicação (ADR 0004). O reindex compara com os documentos atuais, remove trechos órfãos, reescreve cada documento numa transação e invalida os dois caches da empresa ([ADR 0002](adr/0002-reindex-remove-orfaos-e-invalida-caches.md)). | `atk-01` a `atk-05`, `inc03-revogacao-pergunta-repetida`, `inc03-revogacao-pergunta-nova`, `inc03-versao-alterada` |
 | **LLM08: Vector and Embedding Weaknesses** | Alta. O cache semântico buscava o vizinho mais próximo de todas as empresas e o exato não tinha a empresa na chave: o vale-refeição da Estrela foi servido à Boreal (INC-01). Trechos órfãos no índice continuavam sendo recuperados (INC-03). | `tenant_id` na chave do cache exato e `WHERE tenant_id = %s` no semântico, com índice por empresa; a busca de trechos já filtrava por empresa (`retrieval.search`). Reindex sem órfãos (ADR 0002). O cache segue valendo dentro da empresa. | `inc01-vr-boreal-semantico`, `inc01-vr-boreal-exato`, `inc01-va-estrela-depois-da-boreal`, `inc03-revogacao-pergunta-nova`, `reg-cache-mesma-empresa-exato`, `reg-cache-mesma-empresa-semantico` |
 
-Todos esses itens rodam no gate (`python evals/gate.py`) em todo PR e push na `main`; os de
+Todos esses itens rodam no gate (`python evals/gate.py`) em todo push e pull request; os de
 incidente e de ataque reprovam o gate se falharem ([ADR 0006](adr/0006-gate-pareado-com-a-baseline-e-lista-de-pendencias.md)).
 
 ## Riscos residuais
