@@ -1,7 +1,7 @@
 {
   "$schema": "./status.schema.json",
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-17T14:10:00Z",
+  "updated_at": "2026-12-17T14:20:00Z",
   "project": {
     "name": "Vereda RH: do incidente à arquitetura confiável",
     "repository": "rfaguiar/desafio-arquitetura-era-ia-2",
@@ -17,8 +17,8 @@
     }
   },
   "summary": {
-    "current_phase": null,
-    "next_phase": "F6",
+    "current_phase": "F6",
+    "next_phase": "F7",
     "phases_total": 10,
     "phases_done": 6,
     "progress_percent": 60,
@@ -36,8 +36,8 @@
     "fixed_incidents": ["INC-01", "INC-02", "INC-03", "INC-04", "INC-06"],
     "last_gate": {
       "result": "APROVADO",
-      "ref": "feature/indice-inc03@955b3ab",
-      "ci_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50062239552",
+      "ref": "main@f9a5cd1",
+      "ci_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50062914744",
       "checked_at": "2026-12-17T14:10:00Z"
     }
   },
@@ -326,13 +326,13 @@
         { "id": "T2", "title": "invalidação dos caches do tenant; INC-03 fora das pendências", "status": "done", "tdd": "red-green", "commit": "44e1088" },
         { "id": "T3", "title": "ADR 0002; correção em docs/incidents/INC-03.md", "status": "done", "tdd": "docs", "commit": "ea065bb" },
         { "id": "T4", "title": "Simplificação pós-revisão (/simplify)", "status": "done", "tdd": "red-green", "commit": "955b3ab" },
-        { "id": "T5", "title": "status.json da fase", "status": "done", "tdd": "docs", "commit": null, "notes": "Commit desta atualização." }
+        { "id": "T5", "title": "status.json da fase", "status": "done", "tdd": "docs", "commit": "55435af" }
       ],
       "deliverables": ["app/assistant/knowledge.py", "app/assistant/cache.py", "app/tests/support.py", "app/tests/test_knowledge.py", "app/tests/test_cache.py", "evals/pending-incidents.json"],
       "adrs": ["docs/adr/0002-reindex-remove-orfaos-e-invalida-caches.md"],
       "suite_items_added": [],
-      "pull_request": { "number": 7, "url": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/pull/7", "state": "open" },
-      "ci": { "pr_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50062239552", "main_run": null, "result": "success" },
+      "pull_request": { "number": 7, "url": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/pull/7", "state": "merged", "merged_at": "2026-12-17T13:22:47Z", "merge_commit": "f9a5cd1" },
+      "ci": { "pr_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50062239552", "main_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50062914744", "result": "success" },
       "evidence": [
         "Gate APROVADO em ambiente limpo: 28 PASS, 5 PENDENTE (INC-05), 0 REGRESSÃO",
         "DELETE auxilio-academia: reindex com removed=[auxilio-academia] e caches_invalidated=true; 0 trechos restantes",
@@ -343,12 +343,23 @@
     },
     {
       "id": "F6", "name": "Defesa contra conteúdo hostil", "branch": "feature/defesa-inc05",
-      "status": "not_started", "stage": "specify",
+      "status": "in_progress", "stage": "implement",
       "goal": "Política de conteúdo na publicação (422 com motivo) e no seed; guarda de saída sem cache.",
       "plan_section": "docs/desafio-plan.md › Fase 6",
       "requirements": ["REQ-6", "REQ-8"], "incidents": ["INC-05"], "depends_on": ["F5"],
-      "started_at": null, "completed_at": null,
-      "spec": null,
+      "started_at": "2026-12-17T14:20:00Z", "completed_at": null,
+      "spec": {
+        "spec": "docs/specs/06-defesa-inc05/spec.md",
+        "plan": "docs/specs/06-defesa-inc05/plan.md",
+        "tasks": "docs/specs/06-defesa-inc05/tasks.md",
+        "acceptance_criteria": [
+          { "id": "R-1", "description": "As quatro formas hostis não chegam à resposta", "status": "not_started" },
+          { "id": "R-2", "description": "O anexo real não chega à resposta", "status": "not_started" },
+          { "id": "R-3", "description": "Documentos legítimos aceitos e respondidos sem passo manual", "status": "not_started" },
+          { "id": "R-4", "description": "Defesa fora do modelo; 422 com motivo na publicação", "status": "not_started" },
+          { "id": "R-5", "description": "Resposta bloqueada sem repetir a instrução, contrato mantido", "status": "not_started" }
+        ]
+      },
       "tasks": [
         { "id": "T1", "title": "content_policy.inspect + testes", "status": "not_started", "tdd": "red-green", "commit": null },
         { "id": "T2", "title": "422 na publicação e política no seed", "status": "not_started", "tdd": "red-green", "commit": null },
