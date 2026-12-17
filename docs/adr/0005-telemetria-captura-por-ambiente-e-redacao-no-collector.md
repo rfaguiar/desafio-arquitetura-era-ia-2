@@ -41,8 +41,9 @@ Opção 3. Cada camada cobre a falha da outra:
   salário quando cita "salário" ou "salario". O dado que não entra no prompt não chega ao
   provider nem ao trace, em nenhum ambiente.
 - **Redação no Collector.** O `otel/collector.yaml` fica entre a aplicação e o Jaeger. O
-  processor `transform/redact-pii` aplica OTTL `replace_all_patterns` aos atributos de span e
-  de evento:
+  processor `transform/redact-pii` aplica OTTL `replace_all_patterns` aos atributos de span, de
+  evento e de recurso, e `replace_pattern` ao nome do span e à mensagem de status (onde cai o
+  texto de uma exceção):
   - o CPF, com ou sem pontuação, vira `***.***.***-**`;
   - um valor monetário, com ou sem `R$`, até 40 caracteres depois de "salário", "salary" (o
     campo da ficha do `hr-fake`, se alguém capturar a ficha crua) ou "remuneração" vira

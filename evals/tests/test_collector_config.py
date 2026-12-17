@@ -89,5 +89,22 @@ class SpanAttributeRedaction(unittest.TestCase):
         self.assertEqual(load()["spanevent"], [s for s in load()["span"] if s[0] == "attributes"])
 
 
+class OtherPlacesRedaction(unittest.TestCase):
+    """O que alguém pode capturar por engano fora dos atributos do span."""
+
+    def test_resource_attributes_get_the_same_statements(self):
+        self.assertEqual(load().get("resource"), [s for s in load()["span"] if s[0] == "attributes"])
+
+    def test_span_name(self):
+        redacted = redact("hr.get_employee 418.273.905-61 salary R$ 7.400,00", field="name")
+        self.assertNotIn("418.273.905-61", redacted)
+        self.assertNotIn("7.400,00", redacted)
+
+    def test_status_message(self):
+        redacted = redact("HTTPStatusError: CPF 418.273.905-61, Salário: R$ 4.850,00", field="status.message")
+        self.assertNotIn("418.273.905-61", redacted)
+        self.assertNotIn("4.850,00", redacted)
+
+
 if __name__ == "__main__":
     unittest.main()

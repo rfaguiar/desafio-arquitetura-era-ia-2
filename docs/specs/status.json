@@ -1,7 +1,7 @@
 {
   "$schema": "./status.schema.json",
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-17T16:18:29Z",
+  "updated_at": "2026-12-17T16:19:29Z",
   "project": {
     "name": "Vereda RH: do incidente à arquitetura confiável",
     "repository": "rfaguiar/desafio-arquitetura-era-ia-2",
@@ -518,7 +518,7 @@
           { "id": "R-1", "description": "Pergunta pessoal com spans de cache (app.cache.skipped=personal)", "status": "done" },
           { "id": "R-2", "description": "Workflow em todo push e pull request", "status": "done" },
           { "id": "R-3", "description": "Collector redige salary e remuneração", "status": "done" },
-          { "id": "R-4", "description": "Collector redige recurso, nome e status do span", "status": "not_started" },
+          { "id": "R-4", "description": "Collector redige recurso, nome e status do span", "status": "done" },
           { "id": "R-5", "description": "Política aceita frases legítimas de RH e recusa os ataques", "status": "not_started" },
           { "id": "R-6", "description": "ADR 0004 fiel ao código sobre e-mail", "status": "not_started" },
           { "id": "R-7", "description": "Gate sem lista de pendências", "status": "not_started" },
@@ -533,8 +533,8 @@
         { "id": "T0", "title": "spec, plan e tasks; F10 aberta no status", "status": "done", "tdd": "docs", "commit": "155cf4f" },
         { "id": "T1", "title": "span de cache na pergunta pessoal (achado 1)", "status": "done", "tdd": "red-green", "commit": "9bc1473" },
         { "id": "T2", "title": "workflow em todo push e pull request (achado 2)", "status": "done", "tdd": "chore", "commit": "d02f324" },
-        { "id": "T3", "title": "Collector redige salary e remuneração (achado 3)", "status": "done", "tdd": "red-green", "commit_message": "fix(otel): redige salário sem a palavra salário por perto" },
-        { "id": "T4", "title": "Collector redige recurso, nome e status (achado 10)", "status": "not_started", "tdd": "red-green" },
+        { "id": "T3", "title": "Collector redige salary e remuneração (achado 3)", "status": "done", "tdd": "red-green", "commit": "695c3da" },
+        { "id": "T4", "title": "Collector redige recurso, nome e status (achado 10)", "status": "done", "tdd": "red-green", "commit_message": "fix(otel): redige PII no recurso, no nome e no status do span" },
         { "id": "T5", "title": "política sem falsos positivos de RH (achado 4)", "status": "not_started", "tdd": "red-green" },
         { "id": "T6", "title": "ADR 0004 sobre e-mail (achado 6)", "status": "not_started", "tdd": "docs" },
         { "id": "T7", "title": "gate sem lista de pendências (achado 5)", "status": "not_started", "tdd": "red-green" },
@@ -547,7 +547,7 @@
       ],
       "deliverables": ["docs/specs/10-achados-auditoria/spec.md"], "adrs": [], "suite_items_added": ["obs-spans-pergunta-pessoal"],
       "pull_request": null,
-      "evidence": ["T10: evals 48 OK; gate local APROVADO com 35 itens (inclui obs-spans-pergunta-pessoal), 47,6 s", "T1: app 42 OK; trace de pergunta pessoal com cache.exact.lookup e cache.semantic.lookup marcados app.cache.skipped=personal (item obs-spans-pergunta-pessoal PASS no gate local)", "T3: evals 54 OK (test_collector_config); span enviado direto ao Collector com a ficha crua do hr-fake chega ao Jaeger com salary [REDACTED] e Remuneração [REDACTED]"],
+      "evidence": ["T10: evals 48 OK; gate local APROVADO com 35 itens (inclui obs-spans-pergunta-pessoal), 47,6 s", "T1: app 42 OK; trace de pergunta pessoal com cache.exact.lookup e cache.semantic.lookup marcados app.cache.skipped=personal (item obs-spans-pergunta-pessoal PASS no gate local)", "T3: evals 54 OK (test_collector_config); span enviado direto ao Collector com a ficha crua do hr-fake chega ao Jaeger com salary [REDACTED] e Remuneração [REDACTED]", "T4: evals 57 OK; span de teste com CPF e salário no nome, no status e num atributo de recurso chega ao Jaeger redigido nos três"],
       "deviations": ["T10 feita antes do T1: o item novo obs-spans-pergunta-pessoal reprovava porque a janela de -10 s atribuía ao item os traces do item anterior (o próprio achado 9)."],
       "open_items": []
     }
