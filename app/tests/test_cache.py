@@ -1,30 +1,10 @@
 import unittest
 from unittest import mock
 
+from tests.support import FakeConnection
 from assistant import cache
 
 EMBEDDING = [0.1] * 4
-
-
-class FakeConnection:
-    """Registra o SQL e os parâmetros de cada execute; devolve a linha configurada."""
-
-    def __init__(self, row=None):
-        self.row = row
-        self.calls = []
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, *exc):
-        return False
-
-    def execute(self, sql, params=()):
-        self.calls.append((sql, params))
-        return self
-
-    def fetchone(self):
-        return self.row
 
 
 class TenantScopedCacheTest(unittest.TestCase):
