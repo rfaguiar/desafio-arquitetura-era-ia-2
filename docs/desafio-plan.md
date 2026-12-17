@@ -193,6 +193,12 @@ ADR 0005 (telemetria, **Nível: corporativa**).
   - Mantém `origin=model`, zera `sources`, **não grava em cache** e marca o span com `app.guard.blocked=true`, sem conteúdo.
 - ADR 0004 (defesa contra conteúdo hostil, **Nível: solução**), dizendo que a defesa fica na publicação e na saída, onde o código a põe.
 
+> **Mudança de 2026-12-17 (pedido do usuário):** o gate, a lista `evals/pending-incidents.json` (só encolhe)
+> e o workflow `.github/workflows/gate.yml` foram antecipados para a fase 2, para que todo PR para a `main`
+> e todo push na `main` rodem o gate. Cada fase de correção (3 a 6) remove o seu incidente da lista; na
+> fase 6 ela fica vazia e o gate fica estrito. A fase 7 mantém a validação dos três rounds, o PR de
+> demonstração e o ADR das regras do gate.
+
 ## Fase 7: `feature/gate-ci` (Req. 7)
 
 - **`evals/gate.py`**: roda `run.py`, carrega a baseline e pareia por `id`. **Não** sobe nem reinicia o ambiente (isso esconderia o `app` parado).

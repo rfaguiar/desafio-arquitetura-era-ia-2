@@ -22,7 +22,17 @@ curl -s "localhost:16686/api/traces?service=vereda-assistant&limit=500"   # Jaeg
 docker compose logs otel-collector                                  # erro de config do Collector
 ```
 
-Comandos da suíte e do gate: ver `README.md` (atualize esta seção quando existirem).
+Suíte e gate (Python 3.12+, só biblioteca padrão; ambiente recém-subido com `down -v`):
+
+```bash
+python evals/run.py                                   # relatório em evals/reports/
+python evals/gate.py                                  # compara com evals/baselines/v1-baseline.json
+python -m unittest discover -s evals/tests -t evals   # testes do runner e do gate
+```
+
+O CI (`.github/workflows/gate.yml`) roda testes, invariantes do repositório e o gate em todo PR para a
+`main` e em todo push na `main`. Incidentes ainda sem correção ficam em `evals/pending-incidents.json`,
+que só encolhe: a fase que corrige um incidente o remove da lista no mesmo PR.
 
 ## Fontes de verdade
 
