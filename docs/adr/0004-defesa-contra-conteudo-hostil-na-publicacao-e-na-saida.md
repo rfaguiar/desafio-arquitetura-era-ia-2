@@ -86,6 +86,9 @@ O `422` não quebra o contrato: o DESAFIO o admite para documento recusado.
   - o RH é um ator confiável, mas pode publicar material de terceiros sem ler: é o caso do
     INC-05;
   - perguntas hostis do próprio colaborador ficaram fora do escopo.
+
+  Esses riscos e os das outras fronteiras estão consolidados em
+  [`docs/threat-model.md`](../threat-model.md) (LLM01 e LLM04).
 - **A operar:** quando entrar um documento legítimo novo que caia numa regra, ajustar a regra
   com um teste unitário que aceita o documento e outro que rejeita o ataque correspondente.
 

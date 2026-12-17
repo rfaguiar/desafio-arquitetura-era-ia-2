@@ -95,5 +95,8 @@ baseline como `PASS`, e um item novo falhando. A `main` precisa de tudo verde.
   [run 50067151704](https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50067151704).
   O job `checks` passa e o job do gate termina com `gate: REPROVADO (INCIDENTE: 3)`, com os
   três itens `inc01-*`.
-- **CI, run aprovada:** a do push na `main` depois do merge de cada fase. O link fica no README.
+- **CI, run aprovada:** a do push na `main` com o merge da fase 07 (PR
+  [#10](https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/pull/10)),
+  [run 50068108634](https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50068108634):
+  os dois jobs passam e o gate termina com `gate: APROVADO`. Todo push na `main` repete a prova.
 - **Testes das regras:** `python -m unittest discover -s evals/tests -t evals`.

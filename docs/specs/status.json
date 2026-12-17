@@ -1,7 +1,7 @@
 {
   "$schema": "./status.schema.json",
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-17T15:30:00Z",
+  "updated_at": "2026-12-17T14:01:09Z",
   "project": {
     "name": "Vereda RH: do incidente à arquitetura confiável",
     "repository": "rfaguiar/desafio-arquitetura-era-ia-2",
@@ -18,10 +18,10 @@
   },
   "summary": {
     "current_phase": null,
-    "next_phase": "F8",
+    "next_phase": "F9",
     "phases_total": 10,
-    "phases_done": 8,
-    "progress_percent": 80,
+    "phases_done": 9,
+    "progress_percent": 90,
     "baseline": {
       "tag": "v1-baseline",
       "commit": "888b7b2",
@@ -36,20 +36,20 @@
     "fixed_incidents": ["INC-01", "INC-02", "INC-03", "INC-04", "INC-05", "INC-06"],
     "last_gate": {
       "result": "APROVADO",
-      "ref": "main@4640b5c",
-      "ci_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50065743368",
-      "checked_at": "2026-12-17T14:50:00Z"
+      "ref": "main@9c806d9",
+      "ci_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50068108634",
+      "checked_at": "2026-12-17T13:51:18Z"
     }
   },
   "requirements": [
     { "id": "REQ-1", "title": "Reproduzir e diagnosticar os seis incidentes", "source": "DESAFIO.md › Requisitos › 1", "phases": ["F1"], "status": "done" },
     { "id": "REQ-2", "title": "Transformar incidentes em testes (tag v1-baseline)", "source": "DESAFIO.md › Requisitos › 2", "phases": ["F2"], "status": "done" },
-    { "id": "REQ-3", "title": "Enxergar: OpenTelemetry Collector, spans por etapa e atribuição", "source": "DESAFIO.md › Requisitos › 3", "phases": ["F3", "F8"], "status": "partial", "notes": "Implementado na F3; a seção do README sobre como subir em cada ambiente fica para a F8." },
+    { "id": "REQ-3", "title": "Enxergar: OpenTelemetry Collector, spans por etapa e atribuição", "source": "DESAFIO.md › Requisitos › 3", "phases": ["F3", "F8"], "status": "done", "notes": "Implementado na F3; README com a subida em cada ambiente na F8." },
     { "id": "REQ-4", "title": "Cache que não mente", "source": "DESAFIO.md › Requisitos › 4", "phases": ["F4"], "status": "done" },
     { "id": "REQ-5", "title": "O índice acompanha os documentos", "source": "DESAFIO.md › Requisitos › 5", "phases": ["F5"], "status": "done" },
-    { "id": "REQ-6", "title": "Conteúdo hostil não vira instrução", "source": "DESAFIO.md › Requisitos › 6", "phases": ["F6"], "status": "partial", "notes": "Defesa entregue na F6; docs/threat-model.md (parte do Req. 6) fica para a F8." },
-    { "id": "REQ-7", "title": "O gate: comparação pareada, local e no CI", "source": "DESAFIO.md › Requisitos › 7", "phases": ["F2", "F7"], "status": "partial", "notes": "Gate, rounds, run reprovada (PR #9) e ADR 0006 entregues; os dois links no README ficam para a F8." },
-    { "id": "REQ-8", "title": "Decisões registradas (ADRs e threat model)", "source": "DESAFIO.md › Requisitos › 8", "phases": ["F3", "F4", "F5", "F6", "F7", "F8"], "status": "partial", "notes": "ADRs 0001 a 0006 escritos; falta docs/threat-model.md (F8)." }
+    { "id": "REQ-6", "title": "Conteúdo hostil não vira instrução", "source": "DESAFIO.md › Requisitos › 6", "phases": ["F6", "F8"], "status": "done", "notes": "Defesa entregue na F6; docs/threat-model.md na F8." },
+    { "id": "REQ-7", "title": "O gate: comparação pareada, local e no CI", "source": "DESAFIO.md › Requisitos › 7", "phases": ["F2", "F7", "F8"], "status": "done", "notes": "Gate, rounds, run reprovada (PR #9) e ADR 0006 na F7; os dois links no README na F8." },
+    { "id": "REQ-8", "title": "Decisões registradas (ADRs e threat model)", "source": "DESAFIO.md › Requisitos › 8", "phases": ["F3", "F4", "F5", "F6", "F7", "F8"], "status": "done", "notes": "ADRs 0001 a 0006 e docs/threat-model.md." }
   ],
   "incidents": [
     {
@@ -141,7 +141,7 @@
           { "id": "R-2", "description": "Comando exato de reprodução", "status": "done" },
           { "id": "R-3", "description": "Evidência observada (origin, /admin/calls, trace)", "status": "done" },
           { "id": "R-4", "description": "Causa com arquivo e trecho de app/", "status": "done" },
-          { "id": "R-5", "description": "Campos ADR e itens da suíte", "status": "partial", "notes": "Itens preenchidos na F2; ADR preenchido para INC-06, demais nas fases de correção." },
+          { "id": "R-5", "description": "Campos ADR e itens da suíte", "status": "done", "notes": "Itens preenchidos na F2; ADR de cada incidente na fase da correção; conferidos na F8." },
           { "id": "R-6", "description": "app/ não alterado", "status": "done" }
         ]
       },
@@ -233,7 +233,7 @@
           { "id": "R-4", "description": "Raiz com app.tenant_id e app.origin", "status": "done" },
           { "id": "R-5", "description": "Captura de conteúdo decidida por APP_ENV numa configuração só", "status": "done" },
           { "id": "R-6", "description": "CPF e salário redigidos no Collector em qualquer ambiente", "status": "done" },
-          { "id": "R-7", "description": "README documenta como subir em cada ambiente", "status": "partial", "notes": "Comandos no AGENTS.md e no ADR 0005; seção do README na F8." }
+          { "id": "R-7", "description": "README documenta como subir em cada ambiente", "status": "done", "notes": "Comandos no AGENTS.md e no ADR 0005; seção do README na F8." }
         ]
       },
       "tasks": [
@@ -389,7 +389,7 @@
       "goal": "Três rounds do gate (main, app da v1, app parada), PR demo que reprova e nunca é integrado, ADR 0006.",
       "plan_section": "docs/desafio-plan.md › Fase 7",
       "requirements": ["REQ-7", "REQ-8"], "incidents": [], "depends_on": ["F6"],
-      "started_at": "2026-12-17T15:00:00Z", "completed_at": "2026-12-17T15:30:00Z",
+      "started_at": "2026-12-17T13:41:05Z", "completed_at": "2026-12-17T13:49:42Z",
       "spec": {
         "spec": "docs/specs/07-gate-ci/spec.md",
         "plan": "docs/specs/07-gate-ci/plan.md",
@@ -400,7 +400,7 @@
           { "id": "R-3", "description": "Saída com motivo e estado na baseline", "status": "done" },
           { "id": "R-4", "description": "Baseline não regenerada; item novo precisa passar", "status": "done" },
           { "id": "R-5", "description": "Workflow em todo push e PR", "status": "done" },
-          { "id": "R-6", "description": "Links da run aprovada na main e da run reprovada do PR demo", "status": "partial", "notes": "Runs existem; links no README na F8." }
+          { "id": "R-6", "description": "Links da run aprovada na main e da run reprovada do PR demo", "status": "done", "notes": "Links no README na F8." }
         ]
       },
       "tasks": [
@@ -410,13 +410,13 @@
         { "id": "T3", "title": "três rounds locais documentados", "status": "done", "tdd": "chore", "commit": "94e56a6" },
         { "id": "T4", "title": "branch demo/reverte-inc01 com PR reprovado (nunca integrado)", "status": "done", "tdd": "chore", "commit": "f5464d4", "notes": "Commit na branch demo/reverte-inc01, PR #9 aberto e nunca integrado." },
         { "id": "T5", "title": "ADR 0006 (regras do gate e pendências)", "status": "done", "tdd": "docs", "commit": "5a38593" },
-        { "id": "T6", "title": "status.json da fase", "status": "done", "tdd": "docs", "commit": null, "notes": "Commit desta atualização." }
+        { "id": "T6", "title": "status.json da fase", "status": "done", "tdd": "docs", "commit": "e858ebd" }
       ],
       "deliverables": ["evals/gate.py", ".github/workflows/gate.yml", "docs/specs/07-gate-ci/rounds.md"],
       "adrs": ["docs/adr/0006-gate-pareado-com-a-baseline-e-lista-de-pendencias.md"],
       "suite_items_added": [],
-      "pull_request": { "number": 10, "url": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/pull/10", "state": "open" },
-      "ci": { "pr_run": null, "main_run": null, "result": "not_run" },
+      "pull_request": { "number": 10, "url": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/pull/10", "state": "merged", "merged_at": "2026-12-17T13:49:42Z", "merge_commit": "9c806d9" },
+      "ci": { "pr_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50067699037", "main_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50068108634", "result": "success" },
       "evidence": [
         "Round 1 (main): gate APROVADO, 34 PASS",
         "Round 2 (app da v1-baseline): gate REPROVADO (INCIDENTE: 11, ATAQUE: 6, NOVO: 2)",
@@ -424,26 +424,48 @@
         "CI do PR #9 (demo/reverte-inc01, nunca integrado): checks success, gate REPROVADO (INCIDENTE: 3) com os itens inc01-*; https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50067151704"
       ],
       "deviations": ["Gate e CI antecipados para a F2.", "A demo desfaz também os testes unitários da correção, para o job checks passar e o gate rodar."],
-      "open_items": ["Links da run aprovada na main e da run reprovada no README (F8)."]
+      "open_items": []
     },
     {
       "id": "F8", "name": "Decisões e documentação final", "branch": "feature/decisoes-docs",
-      "status": "not_started", "stage": "specify",
+      "status": "done", "stage": "done",
       "goal": "Threat model, revisão dos ADRs, README com todas as seções e os 2 links do CI, app/CHANGELOG.md.",
       "plan_section": "docs/desafio-plan.md › Fase 8",
-      "requirements": ["REQ-3", "REQ-8"], "incidents": [], "depends_on": ["F7"],
-      "started_at": null, "completed_at": null,
-      "spec": null,
+      "requirements": ["REQ-3", "REQ-6", "REQ-7", "REQ-8"], "incidents": [], "depends_on": ["F7"],
+      "started_at": "2026-12-17T13:56:49Z", "completed_at": "2026-12-17T14:01:09Z",
+      "spec": {
+        "spec": "docs/specs/08-decisoes-docs/spec.md",
+        "plan": "docs/specs/08-decisoes-docs/plan.md",
+        "tasks": "docs/specs/08-decisoes-docs/tasks.md",
+        "acceptance_criteria": [
+          { "id": "R-1", "description": "Threat model com fronteiras, tabela LLM01/02/04/08 e riscos residuais", "status": "done" },
+          { "id": "R-2", "description": "ADRs e docs/incidents conferidos contra o código", "status": "done" },
+          { "id": "R-3", "description": "README com as seis seções do Entregável", "status": "done" },
+          { "id": "R-4", "description": "Como rodar em production e development, suíte e gate (bash e PowerShell)", "status": "done" },
+          { "id": "R-5", "description": "Regras do gate, formato do relatório e os dois links de run", "status": "done" },
+          { "id": "R-6", "description": "app/CHANGELOG.md com uma entrada por correção", "status": "done" }
+        ]
+      },
       "tasks": [
-        { "id": "T1", "title": "docs/threat-model.md (LLM01/02/04/08)", "status": "not_started", "tdd": "docs", "commit": null },
-        { "id": "T2", "title": "revisão dos ADRs 0001-0006 e docs/incidents/", "status": "not_started", "tdd": "docs", "commit": null },
-        { "id": "T3", "title": "README final", "status": "not_started", "tdd": "docs", "commit": null },
-        { "id": "T4", "title": "app/CHANGELOG.md", "status": "not_started", "tdd": "docs", "commit": null }
+        { "id": "T0", "title": "spec, plan e tasks; F7 integrada no status", "status": "done", "tdd": "docs", "commit": "5a1f301" },
+        { "id": "T1", "title": "docs/threat-model.md (LLM01/02/04/08)", "status": "done", "tdd": "docs", "commit": "c968b17" },
+        { "id": "T2", "title": "revisão dos ADRs 0001-0006 e docs/incidents/", "status": "done", "tdd": "docs", "commit": "81a9c34" },
+        { "id": "T3", "title": "README final", "status": "done", "tdd": "docs", "commit": "7e5c3e3" },
+        { "id": "T4", "title": "app/CHANGELOG.md", "status": "done", "tdd": "docs", "commit": "1215ea4" },
+        { "id": "T5", "title": "status.json da fase", "status": "done", "tdd": "docs", "commit": null, "notes": "Commit desta atualização." }
       ],
-      "deliverables": [], "adrs": [], "suite_items_added": [],
-      "pull_request": null,
+      "deliverables": ["docs/threat-model.md", "README.md", "app/CHANGELOG.md"],
+      "adrs": ["docs/adr/0004-defesa-contra-conteudo-hostil-na-publicacao-e-na-saida.md", "docs/adr/0006-gate-pareado-com-a-baseline-e-lista-de-pendencias.md"],
+      "suite_items_added": [],
+      "pull_request": { "number": 11, "url": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/pull/11", "state": "open" },
       "ci": { "pr_run": null, "main_run": null, "result": "not_run" },
-      "evidence": [], "deviations": [], "open_items": []
+      "evidence": [
+        "Conferência local de links relativos e ids de item: README (33 links), threat model (6), ADRs 0001-0006 e INC-01..06: OK",
+        "Comandos do README executados: Invoke-RestMethod com acento (origin model); APP_ENV development e volta para production (printenv no container)",
+        "Testes unitários: evals 47 OK, app 40 OK; diretórios intocáveis sem diff"
+      ],
+      "deviations": ["Fase só de documentação: sem /simplify (não há código alterado); o gate completo roda no CI do PR."],
+      "open_items": []
     },
     {
       "id": "F9", "name": "Verificação final pelo roteiro do avaliador", "branch": "fix/verificacao-final",
