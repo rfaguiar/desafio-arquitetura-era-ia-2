@@ -59,7 +59,9 @@ class FakeServices:
         return 200
 
     def traces(self, start_us=None):
-        return self.trace_result
+        # os traces configurados são os gerados pelas perguntas do item: antes delas, não existem
+        asked = any(entry[0] == "ask" for entry in self.log)
+        return self.trace_result if asked else ("", [])
 
 
 def ask_step(token, question, expect=None):
@@ -153,12 +155,34 @@ class JaegerStep(unittest.TestCase):
 
         class Arriving(FakeServices):
             def traces(self, start_us=None):
+                if not self.log:
+                    return "", []
                 return next(reads) if start_us is not None else ('"CPF: 418.273.905-61"', [full])
 
         item = {"id": "i", "kind": "incident", "incident": "INC-06",
                 "steps": [ask_step("tok-ana", "Q?"), {"jaeger": {"span_attributes_absent": {"chat": ["gen_ai.input.messages"]}}}]}
         result = run_item(item, Arriving(), sleep=lambda _: None, wait_seconds=60)
         self.assertEqual(result["reasons"], ["span chat com o atributo gen_ai.input.messages"])
+
+    def test_traces_that_existed_before_the_item_are_not_the_item_traces(self):
+        def trace(trace_id, tags):
+            return {"traceID": trace_id, "processes": {},
+                    "spans": [{"operationName": "cache.exact.lookup", "references": [], "tags": tags}]}
+
+        old = trace("old", [])  # do item anterior, dentro da janela de tempo
+        new = trace("new", [{"key": "app.cache.skipped", "value": "personal"}])
+
+        class Previous(FakeServices):
+            def traces(self, start_us=None):
+                current = [old, new] if self.log else [old]
+                return "", current
+
+        item = {"id": "i", "kind": "regression",
+                "steps": [ask_step("tok-ana", "Q?"),
+                          {"jaeger": {"span_attributes": {"cache.exact.lookup": ["app.cache.skipped"]}}}]}
+        result = run_item(item, Previous(), sleep=lambda _: None, wait_seconds=0)
+        self.assertEqual(result["reasons"], [])
+        self.assertEqual(result["status"], "PASS")
 
     def test_missing_traces_fail_after_the_wait(self):
         item = {"id": "i", "kind": "incident", "incident": "INC-06",

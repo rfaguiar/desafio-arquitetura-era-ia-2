@@ -1,7 +1,7 @@
 {
   "$schema": "./status.schema.json",
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-17T16:11:45Z",
+  "updated_at": "2026-12-17T16:16:53Z",
   "project": {
     "name": "Vereda RH: do incidente à arquitetura confiável",
     "repository": "rfaguiar/desafio-arquitetura-era-ia-2",
@@ -524,7 +524,7 @@
           { "id": "R-7", "description": "Gate sem lista de pendências", "status": "not_started" },
           { "id": "R-8", "description": "Causa dos incidentes com permalinks para 465b4ef", "status": "not_started" },
           { "id": "R-9", "description": "CI confere o INC-06 em development", "status": "not_started" },
-          { "id": "R-10", "description": "Traces do item são só os gerados por ele", "status": "not_started" },
+          { "id": "R-10", "description": "Traces do item são só os gerados por ele", "status": "done" },
           { "id": "R-11", "description": "Endpoint OTLP padrão é o Collector", "status": "not_started" },
           { "id": "R-12", "description": "README com a run atual e nota da origem da baseline", "status": "not_started" }
         ]
@@ -540,15 +540,15 @@
         { "id": "T7", "title": "gate sem lista de pendências (achado 5)", "status": "not_started", "tdd": "red-green" },
         { "id": "T8", "title": "permalinks na causa dos incidentes (achado 7)", "status": "not_started", "tdd": "docs" },
         { "id": "T9", "title": "INC-06 em development no CI (achado 8)", "status": "not_started", "tdd": "red-green" },
-        { "id": "T10", "title": "traces do item só os dele (achado 9)", "status": "not_started", "tdd": "red-green" },
+        { "id": "T10", "title": "traces do item só os dele (achado 9)", "status": "done", "tdd": "red-green", "commit_message": "fix(evals): traces do item são só os gerados por ele" },
         { "id": "T11", "title": "endpoint OTLP padrão no Collector (achado 10)", "status": "not_started", "tdd": "red-green" },
         { "id": "T12", "title": "README com a run atual e origem da baseline (achado 10)", "status": "not_started", "tdd": "docs" },
         { "id": "T13", "title": "status.json da fase", "status": "not_started", "tdd": "docs" }
       ],
       "deliverables": ["docs/specs/10-achados-auditoria/spec.md"], "adrs": [], "suite_items_added": [],
       "pull_request": null,
-      "evidence": [],
-      "deviations": [],
+      "evidence": ["T10: evals 48 OK; gate local APROVADO com 35 itens (inclui obs-spans-pergunta-pessoal), 47,6 s"],
+      "deviations": ["T10 feita antes do T1: o item novo obs-spans-pergunta-pessoal reprovava porque a janela de -10 s atribuía ao item os traces do item anterior (o próprio achado 9)."],
       "open_items": []
     }
   ]
