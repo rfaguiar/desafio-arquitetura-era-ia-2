@@ -13,18 +13,17 @@ CACHED = {"answer": "Saldo de férias disponível: 18 dias.", "sources": []}
 
 
 class AskCachePolicyTest(unittest.TestCase):
+    def _patch(self, target, name, **kwargs):
+        patcher = mock.patch.object(target, name, **kwargs)
+        self.addCleanup(patcher.stop)
+        return patcher.start()
+
     def setUp(self):
-        patches = {
-            "cache": mock.patch.object(main, "cache"),
-            "embed": mock.patch.object(main.llm, "embed", return_value=[[0.1] * 4]),
-            "chat": mock.patch.object(main.llm, "chat", return_value=(MODEL_OUTPUT, {})),
-            "employee": mock.patch.object(main.hr, "get_employee", return_value=EMPLOYEE),
-            "search": mock.patch.object(main.retrieval, "search", return_value=[]),
-        }
-        self.mocks = {name: p.start() for name, p in patches.items()}
-        for p in patches.values():
-            self.addCleanup(p.stop)
-        self.cache = self.mocks["cache"]
+        self.cache = self._patch(main, "cache")
+        self.employee = self._patch(main.hr, "get_employee", return_value=EMPLOYEE)
+        self._patch(main.llm, "embed", return_value=[[0.1] * 4])
+        self._patch(main.llm, "chat", return_value=(MODEL_OUTPUT, {}))
+        self._patch(main.retrieval, "search", return_value=[])
         self.cache.get_exact.return_value = CACHED
         self.cache.get_semantic.return_value = (CACHED, 0.99)
 
@@ -39,13 +38,13 @@ class AskCachePolicyTest(unittest.TestCase):
         self.cache.get_semantic.assert_not_called()
         self.cache.put_exact.assert_not_called()
         self.cache.put_semantic.assert_not_called()
-        self.mocks["employee"].assert_called_once_with("estrela", "E002")
+        self.employee.assert_called_once_with("estrela", "E002")
 
     def test_personal_question_without_employee_is_not_cached_either(self):
         self._ask("Quantos dias de férias eu tenho?", employee_id=None)
         self.cache.get_exact.assert_not_called()
         self.cache.put_exact.assert_not_called()
-        self.mocks["employee"].assert_not_called()
+        self.employee.assert_not_called()
 
     def test_policy_question_is_served_from_cache(self):
         response = self._ask("Qual o valor do vale-refeição?")
