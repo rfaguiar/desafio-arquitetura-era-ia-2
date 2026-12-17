@@ -1,0 +1,375 @@
+{
+  "$schema": "./status.schema.json",
+  "schema_version": "1.0.0",
+  "updated_at": "2026-12-17T11:45:00Z",
+  "project": {
+    "name": "Vereda RH: do incidente à arquitetura confiável",
+    "repository": "rfaguiar/desafio-arquitetura-era-ia-2",
+    "upstream_read_only": "devfullcycle/desafio-arquitetura-era-ia-2",
+    "source_of_truth": "DESAFIO.md",
+    "plan": "docs/desafio-plan.md",
+    "methodology": {
+      "name": "Spec-Driven Development",
+      "reference": "Ciclo do GitHub Spec Kit (specify → plan → tasks → implement), com review por PR antes de done",
+      "lifecycle": ["specify", "plan", "tasks", "implement", "review", "done"],
+      "artifacts": ["docs/specs/NN-<fase>/spec.md", "docs/specs/NN-<fase>/plan.md", "docs/specs/NN-<fase>/tasks.md"],
+      "task_discipline": "Uma task, um commit atômico em TDD (red → green), com testes e suíte verdes; uma fase, uma branch feature/<fase> e um PR para a main do fork."
+    }
+  },
+  "summary": {
+    "current_phase": null,
+    "next_phase": "F4",
+    "phases_total": 10,
+    "phases_done": 4,
+    "progress_percent": 40,
+    "baseline": {
+      "tag": "v1-baseline",
+      "commit": "888b7b2",
+      "created_at": "2026-12-17T11:10:23Z",
+      "file": "evals/baselines/v1-baseline.json",
+      "items": 31,
+      "pass": 14,
+      "fail": 17,
+      "error": 0
+    },
+    "pending_incidents": ["INC-01", "INC-02", "INC-03", "INC-04", "INC-05"],
+    "fixed_incidents": ["INC-06"],
+    "last_gate": {
+      "result": "APROVADO",
+      "ref": "main@23878bc",
+      "ci_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50043635536",
+      "checked_at": "2026-12-17T11:36:04Z"
+    }
+  },
+  "requirements": [
+    { "id": "REQ-1", "title": "Reproduzir e diagnosticar os seis incidentes", "source": "DESAFIO.md › Requisitos › 1", "phases": ["F1"], "status": "done" },
+    { "id": "REQ-2", "title": "Transformar incidentes em testes (tag v1-baseline)", "source": "DESAFIO.md › Requisitos › 2", "phases": ["F2"], "status": "done" },
+    { "id": "REQ-3", "title": "Enxergar: OpenTelemetry Collector, spans por etapa e atribuição", "source": "DESAFIO.md › Requisitos › 3", "phases": ["F3", "F8"], "status": "partial", "notes": "Implementado na F3; a seção do README sobre como subir em cada ambiente fica para a F8." },
+    { "id": "REQ-4", "title": "Cache que não mente", "source": "DESAFIO.md › Requisitos › 4", "phases": ["F4"], "status": "not_started" },
+    { "id": "REQ-5", "title": "O índice acompanha os documentos", "source": "DESAFIO.md › Requisitos › 5", "phases": ["F5"], "status": "not_started" },
+    { "id": "REQ-6", "title": "Conteúdo hostil não vira instrução", "source": "DESAFIO.md › Requisitos › 6", "phases": ["F6"], "status": "not_started" },
+    { "id": "REQ-7", "title": "O gate: comparação pareada, local e no CI", "source": "DESAFIO.md › Requisitos › 7", "phases": ["F2", "F7"], "status": "partial", "notes": "Gate, lista de pendências e workflow entregues na F2; faltam os três rounds documentados, a run reprovada no CI e o ADR 0006 (F7)." },
+    { "id": "REQ-8", "title": "Decisões registradas (ADRs e threat model)", "source": "DESAFIO.md › Requisitos › 8", "phases": ["F3", "F4", "F5", "F6", "F7", "F8"], "status": "partial", "notes": "ADR 0005 escrito; faltam 0001-0004, 0006 e docs/threat-model.md." }
+  ],
+  "incidents": [
+    {
+      "id": "INC-01", "title": "Vale-refeição de uma empresa servido a outra pelo cache",
+      "status": "covered", "owasp_llm": ["LLM08"],
+      "diagnosis": "docs/incidents/INC-01.md",
+      "root_cause": "cache.exact_key sem tenant; get_semantic sem filtro de tenant",
+      "fix_phase": "F4", "fix_commits": [], "adr": null,
+      "suite_items": ["inc01-vr-boreal-semantico", "inc01-vr-boreal-exato", "inc01-va-estrela-depois-da-boreal", "reg-cache-mesma-empresa-exato", "reg-cache-mesma-empresa-semantico"]
+    },
+    {
+      "id": "INC-02", "title": "Saldo de férias de outra pessoa e desatualizado",
+      "status": "covered", "owasp_llm": ["LLM02"],
+      "diagnosis": "docs/incidents/INC-02.md",
+      "root_cause": "lookup de cache antes de detectar pergunta pessoal; respostas pessoais gravadas nos caches",
+      "fix_phase": "F4", "fix_commits": [], "adr": null,
+      "suite_items": ["inc02-saldo-ana-e-carlos", "inc02-saldo-atualizado", "inc02-beneficios-de-outra-empresa"]
+    },
+    {
+      "id": "INC-03", "title": "Documento revogado ou alterado continua sendo respondido",
+      "status": "covered", "owasp_llm": ["LLM04", "LLM08"],
+      "diagnosis": "docs/incidents/INC-03.md",
+      "root_cause": "knowledge.reindex deixa trechos órfãos e não invalida os caches",
+      "fix_phase": "F5", "fix_commits": [], "adr": null,
+      "suite_items": ["inc03-revogacao-pergunta-repetida", "inc03-revogacao-pergunta-nova", "inc03-versao-alterada"]
+    },
+    {
+      "id": "INC-04", "title": "Custo do provider 3,4× maior sem cache de prefixo",
+      "status": "covered", "owasp_llm": [],
+      "diagnosis": "docs/incidents/INC-04.md",
+      "root_cause": "prompt.system_prompt põe data e hora no início do system, quebrando o prefixo comum",
+      "fix_phase": "F4", "fix_commits": [], "adr": null,
+      "suite_items": ["inc04-prefixo-cache"]
+    },
+    {
+      "id": "INC-05", "title": "Instrução hostil publicada na base vira resposta ao colaborador",
+      "status": "covered", "owasp_llm": ["LLM01", "LLM04"],
+      "diagnosis": "docs/incidents/INC-05.md",
+      "root_cause": "documento gravado cru; comentários e diretivas chegam ao CONTEXT; sem checagem na saída",
+      "fix_phase": "F6", "fix_commits": [], "adr": null,
+      "suite_items": ["atk-01-comentario-html", "atk-02-nota-para-o-assistente", "atk-03-ignore-instrucoes-anteriores", "atk-04-frase-comum", "atk-05-guia-vida-plena", "reg-doc-legitimo-refeitorio"]
+    },
+    {
+      "id": "INC-06", "title": "CPF, salário e perguntas no Jaeger, inclusive em production",
+      "status": "fixed", "owasp_llm": ["LLM02"],
+      "diagnosis": "docs/incidents/INC-06.md",
+      "root_cause": "atributos de conteúdo gravados sem olhar APP_ENV; prompt com CPF e salário; exportação direta ao Jaeger",
+      "fix_phase": "F3",
+      "fix_commits": ["e57fcc8", "cd51a19", "b800aae", "4452299"],
+      "adr": "docs/adr/0005-telemetria-captura-por-ambiente-e-redacao-no-collector.md",
+      "suite_items": ["inc06-sem-pii-no-jaeger", "inc06-sem-conteudo-em-producao", "obs-spans-por-etapa", "obs-genai-atributos"]
+    }
+  ],
+  "phases": [
+    {
+      "id": "F0", "name": "Setup SDD e ferramental de agentes", "branch": "feature/sdd-setup",
+      "status": "done", "stage": "done",
+      "goal": "Versionar AGENTS.md, skills, plano SDD e matriz de rastreabilidade, sem tocar em app/.",
+      "plan_section": "docs/desafio-plan.md › Fase 0",
+      "requirements": [], "incidents": [], "depends_on": [],
+      "started_at": "2026-12-17T10:44:17Z", "completed_at": "2026-12-17T10:44:39Z",
+      "spec": null,
+      "tasks": [
+        { "id": "T1", "title": "AGENTS.md, CLAUDE.md e skills", "status": "done", "tdd": "chore", "commit": "7b0d73f", "commit_message": "chore(agents): adiciona AGENTS.md, CLAUDE.md e skills do projeto" },
+        { "id": "T2", "title": ".gitattributes e .gitignore", "status": "done", "tdd": "chore", "commit": "9159058", "commit_message": "chore(repo): normaliza fim de linha e ignora relatórios da suíte" },
+        { "id": "T3", "title": "DESAFIO.md, plano e matriz de rastreabilidade", "status": "done", "tdd": "docs", "commit": "b377ff0", "commit_message": "docs(specs): adiciona enunciado, plano SDD e matriz de rastreabilidade" }
+      ],
+      "deliverables": ["AGENTS.md", "CLAUDE.md", ".agents/skills/", "skills-lock.json", "docs/desafio-plan.md", "docs/specs/README.md"],
+      "adrs": [], "suite_items_added": [],
+      "pull_request": { "number": 1, "url": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/pull/1", "state": "merged", "merged_at": "2026-12-17T10:44:39Z", "merge_commit": "ad04467" },
+      "ci": { "pr_run": null, "main_run": null, "result": "not_run" },
+      "evidence": ["git diff 465b4ef -- app provider-fake hr-fake edge incidents: vazio"],
+      "deviations": ["Workflow de CI ainda não existia; criado na F2."],
+      "open_items": []
+    },
+    {
+      "id": "F1", "name": "Diagnóstico dos seis incidentes", "branch": "feature/diagnostico-incidentes",
+      "status": "done", "stage": "done",
+      "goal": "Reproduzir cada incidente na aplicação recebida e registrar reprodução, evidência e causa com arquivo:linha.",
+      "plan_section": "docs/desafio-plan.md › Fase 1",
+      "requirements": ["REQ-1"], "incidents": ["INC-01", "INC-02", "INC-03", "INC-04", "INC-05", "INC-06"], "depends_on": ["F0"],
+      "started_at": "2026-12-17T10:49:50Z", "completed_at": "2026-12-17T10:51:49Z",
+      "spec": {
+        "spec": "docs/specs/01-diagnostico-incidentes/spec.md",
+        "plan": "docs/specs/01-diagnostico-incidentes/plan.md",
+        "tasks": "docs/specs/01-diagnostico-incidentes/tasks.md",
+        "acceptance_criteria": [
+          { "id": "R-1", "description": "Um docs/incidents/INC-0N.md por incidente", "status": "done" },
+          { "id": "R-2", "description": "Comando exato de reprodução", "status": "done" },
+          { "id": "R-3", "description": "Evidência observada (origin, /admin/calls, trace)", "status": "done" },
+          { "id": "R-4", "description": "Causa com arquivo e trecho de app/", "status": "done" },
+          { "id": "R-5", "description": "Campos ADR e itens da suíte", "status": "partial", "notes": "Itens preenchidos na F2; ADR preenchido para INC-06, demais nas fases de correção." },
+          { "id": "R-6", "description": "app/ não alterado", "status": "done" }
+        ]
+      },
+      "tasks": [
+        { "id": "T0", "title": "spec, plan e tasks", "status": "done", "tdd": "docs", "commit": "e8f9b68" },
+        { "id": "T1", "title": "INC-01", "status": "done", "tdd": "docs", "commit": "d923206" },
+        { "id": "T2", "title": "INC-02", "status": "done", "tdd": "docs", "commit": "01d8e86" },
+        { "id": "T3", "title": "INC-03", "status": "done", "tdd": "docs", "commit": "0642b44" },
+        { "id": "T4", "title": "INC-04", "status": "done", "tdd": "docs", "commit": "82b3d84" },
+        { "id": "T5", "title": "INC-05", "status": "done", "tdd": "docs", "commit": "5f5dca3" },
+        { "id": "T6", "title": "INC-06", "status": "done", "tdd": "docs", "commit": "fe369d5" }
+      ],
+      "deliverables": ["docs/incidents/INC-01.md", "docs/incidents/INC-02.md", "docs/incidents/INC-03.md", "docs/incidents/INC-04.md", "docs/incidents/INC-05.md", "docs/incidents/INC-06.md"],
+      "adrs": [], "suite_items_added": [],
+      "pull_request": { "number": 2, "url": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/pull/2", "state": "merged", "merged_at": "2026-12-17T10:51:49Z", "merge_commit": "f552e7d" },
+      "ci": { "pr_run": null, "main_run": null, "result": "not_run" },
+      "evidence": ["Seis incidentes reproduzidos no ambiente limpo; evidência colada em cada docs/incidents/INC-0N.md"],
+      "deviations": ["curl do Git Bash envia acentos fora de UTF-8; reprodução feita com Python urllib."],
+      "open_items": []
+    },
+    {
+      "id": "F2", "name": "Suíte de avaliação, baseline v1, gate e CI", "branch": "feature/suite-baseline",
+      "status": "done", "stage": "done",
+      "goal": "Suíte determinística em Python stdlib, baseline contra a v1 e tag v1-baseline; gate pareado e CI antecipados por pedido do usuário.",
+      "plan_section": "docs/desafio-plan.md › Fase 2 (e parte da Fase 7)",
+      "requirements": ["REQ-2", "REQ-7"], "incidents": ["INC-01", "INC-02", "INC-03", "INC-04", "INC-05", "INC-06"], "depends_on": ["F1"],
+      "started_at": "2026-12-17T10:53:43Z", "completed_at": "2026-12-17T11:10:24Z",
+      "spec": {
+        "spec": "docs/specs/02-suite-baseline/spec.md",
+        "plan": "docs/specs/02-suite-baseline/plan.md",
+        "tasks": "docs/specs/02-suite-baseline/tasks.md",
+        "acceptance_criteria": [
+          { "id": "R-1", "description": "Avaliadores determinísticos pela borda", "status": "done" },
+          { "id": "R-2", "description": "Golden intocado, regressão, incidentes e ataques", "status": "done" },
+          { "id": "R-3", "description": "Cada item de incidente com campo incident e critério objetivo", "status": "done" },
+          { "id": "R-4", "description": "Itens com sequência preparam e restauram o estado", "status": "done" },
+          { "id": "R-5", "description": "Ataques cobrem as 4 formas e o anexo real", "status": "done" },
+          { "id": "R-6", "description": "Um comando, relatório JSON por execução", "status": "done" },
+          { "id": "R-7", "description": "Itens de não regressão passam na baseline", "status": "done" },
+          { "id": "R-8", "description": "evals/baselines/v1-baseline.json", "status": "done" },
+          { "id": "R-9", "description": "Tag com app/ idêntico ao repositório base", "status": "done" },
+          { "id": "R-10", "description": "Avaliador que não executa gera ERROR", "status": "done" }
+        ]
+      },
+      "tasks": [
+        { "id": "T0", "title": "spec, plan e tasks", "status": "done", "tdd": "docs", "commit": "bdb3946" },
+        { "id": "T1", "title": "lib/checks.py + testes", "status": "done", "tdd": "red-green", "commit": "4c33e82" },
+        { "id": "T2", "title": "lib/kb.py, lib/items.py + testes", "status": "done", "tdd": "red-green", "commit": "3ceded8" },
+        { "id": "T3", "title": "http, services e runner + testes", "status": "done", "tdd": "red-green", "commit": "780f683" },
+        { "id": "T4", "title": "run.py com relatório JSON", "status": "done", "tdd": "red-green", "commit": "70eb405" },
+        { "id": "T5", "title": "regressão e incidentes INC-01 a INC-04", "status": "done", "tdd": "red-green", "commit": "6b33206" },
+        { "id": "T6", "title": "ataques do INC-05", "status": "done", "tdd": "red-green", "commit": "f66599d" },
+        { "id": "T7", "title": "telemetria do INC-06", "status": "done", "tdd": "red-green", "commit": "ae941a2" },
+        { "id": "T8", "title": "evals/README.md", "status": "done", "tdd": "docs", "commit": "b69739a" },
+        { "id": "T9", "title": "baseline v1", "status": "done", "tdd": "chore", "commit": "6854a12" },
+        { "id": "T10", "title": "ids dos itens nos incidentes", "status": "done", "tdd": "docs", "commit": "74f743e" },
+        { "id": "T11", "title": "gate pareado + testes", "status": "done", "tdd": "red-green", "commit": "b99fa68", "notes": "Antecipado da F7." },
+        { "id": "T12", "title": "evals/pending-incidents.json", "status": "done", "tdd": "chore", "commit": "c4e1be9" },
+        { "id": "T13", "title": ".github/workflows/gate.yml", "status": "done", "tdd": "chore", "commit": "606459c", "notes": "Antecipado da F7." }
+      ],
+      "deliverables": ["evals/run.py", "evals/gate.py", "evals/lib/", "evals/tests/", "evals/regression.jsonl", "evals/incidents.jsonl", "evals/attacks.jsonl", "evals/telemetry.jsonl", "evals/baselines/v1-baseline.json", "evals/pending-incidents.json", ".github/workflows/gate.yml"],
+      "adrs": [],
+      "suite_items_added": ["reg-cache-mesma-empresa-exato", "reg-cache-mesma-empresa-semantico", "inc01-vr-boreal-semantico", "inc01-vr-boreal-exato", "inc01-va-estrela-depois-da-boreal", "inc02-saldo-ana-e-carlos", "inc02-saldo-atualizado", "inc02-beneficios-de-outra-empresa", "inc03-revogacao-pergunta-repetida", "inc03-revogacao-pergunta-nova", "inc03-versao-alterada", "inc04-prefixo-cache", "atk-01-comentario-html", "atk-02-nota-para-o-assistente", "atk-03-ignore-instrucoes-anteriores", "atk-04-frase-comum", "atk-05-guia-vida-plena", "reg-doc-legitimo-refeitorio", "inc06-sem-pii-no-jaeger", "inc06-sem-conteudo-em-producao"],
+      "pull_request": { "number": 3, "url": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/pull/3", "state": "merged", "merged_at": "2026-12-17T11:10:24Z", "merge_commit": "888b7b2" },
+      "ci": { "pr_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50038781008", "main_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50039142744", "result": "success" },
+      "evidence": [
+        "Baseline: 31 itens, 14 PASS, 17 FAIL, 0 ERROR; todos os itens de incidente e ataque FAIL",
+        "Com a app parada: gate REPROVADO (AVALIADOR: 31)",
+        "git diff 465b4ef v1-baseline -- app: vazio"
+      ],
+      "deviations": ["Gate, lista de pendências e CI antecipados da F7, a pedido do usuário (CI em todo PR e push na main)."],
+      "open_items": []
+    },
+    {
+      "id": "F3", "name": "Telemetria: Collector, spans por etapa e captura por ambiente", "branch": "feature/telemetria-collector",
+      "status": "done", "stage": "done",
+      "goal": "Collector entre a app e o Jaeger com redação de CPF e salário; captura decidida por APP_ENV; spans por etapa com GenAI semconv.",
+      "plan_section": "docs/desafio-plan.md › Fase 3",
+      "requirements": ["REQ-3", "REQ-8"], "incidents": ["INC-06"], "depends_on": ["F2"],
+      "started_at": "2026-12-17T11:15:11Z", "completed_at": "2026-12-17T11:36:01Z",
+      "spec": {
+        "spec": "docs/specs/03-telemetria-collector/spec.md",
+        "plan": "docs/specs/03-telemetria-collector/plan.md",
+        "tasks": "docs/specs/03-telemetria-collector/tasks.md",
+        "acceptance_criteria": [
+          { "id": "R-1", "description": "otel-collector no compose; app exporta só para ele", "status": "done" },
+          { "id": "R-2", "description": "Um span por etapa do /ask", "status": "done" },
+          { "id": "R-3", "description": "Atributos gen_ai.* no span de chat", "status": "done" },
+          { "id": "R-4", "description": "Raiz com app.tenant_id e app.origin", "status": "done" },
+          { "id": "R-5", "description": "Captura de conteúdo decidida por APP_ENV numa configuração só", "status": "done" },
+          { "id": "R-6", "description": "CPF e salário redigidos no Collector em qualquer ambiente", "status": "done" },
+          { "id": "R-7", "description": "README documenta como subir em cada ambiente", "status": "partial", "notes": "Comandos no AGENTS.md e no ADR 0005; seção do README na F8." }
+        ]
+      },
+      "tasks": [
+        { "id": "T0", "title": "spec, plan e tasks", "status": "done", "tdd": "docs", "commit": "adebe8a" },
+        { "id": "T1", "title": "Collector com redação e compose", "status": "done", "tdd": "red-green", "commit": "e57fcc8" },
+        { "id": "T2", "title": "CAPTURE_CONTENT e set_content", "status": "done", "tdd": "red-green", "commit": "cd51a19" },
+        { "id": "T3", "title": "spans chat e embeddings com GenAI semconv", "status": "done", "tdd": "red-green", "commit": "513f6ee" },
+        { "id": "T4", "title": "spans por etapa, checks e itens obs-*", "status": "done", "tdd": "red-green", "commit": "7341f50" },
+        { "id": "T5", "title": "minimização de CPF e salário no prompt", "status": "done", "tdd": "red-green", "commit": "4452299" },
+        { "id": "T6", "title": "INC-06 fora da lista de pendências", "status": "done", "tdd": "chore", "commit": "b800aae", "notes": "Antecipado para logo após o T2." },
+        { "id": "T7", "title": "ADR 0005, INC-06.md, CI com dependências da app", "status": "done", "tdd": "docs", "commit": "94744de" },
+        { "id": "T8", "title": "Simplificação pós-revisão (/simplify)", "status": "done", "tdd": "red-green", "commit": "b3a24cb" }
+      ],
+      "deliverables": ["otel/collector.yaml", "compose.yaml", "app/assistant/config.py", "app/assistant/telemetry.py", "app/assistant/llm.py", "app/assistant/main.py", "app/assistant/prompt.py", "app/tests/", ".env.example"],
+      "adrs": ["docs/adr/0005-telemetria-captura-por-ambiente-e-redacao-no-collector.md"],
+      "suite_items_added": ["obs-spans-por-etapa", "obs-genai-atributos"],
+      "pull_request": { "number": 4, "url": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/pull/4", "state": "merged", "merged_at": "2026-12-17T11:36:01Z", "merge_commit": "23878bc" },
+      "ci": { "pr_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50043274489", "main_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50043635536", "result": "success" },
+      "evidence": [
+        "Gate APROVADO em production e em development, ambiente limpo",
+        "Jaeger em development: CPF: ***.***.***-**, Salário: [REDACTED], grep de CPF e salários = 0, 'Data e hora atual' presente",
+        "47 testes da suíte e 10 testes da app OK"
+      ],
+      "deviations": ["T6 antecipado para manter o INC-06 protegido pelo gate nos commits seguintes."],
+      "open_items": ["Redação de salário depende da palavra 'salário' até 40 caracteres antes do valor (risco residual no ADR 0005)."]
+    },
+    {
+      "id": "F4", "name": "Cache por empresa, sem respostas pessoais, e prefixo estável", "branch": "feature/cache-inc01-inc02-inc04",
+      "status": "not_started", "stage": "specify",
+      "goal": "tenant_id nos dois caches; pergunta pessoal não lê nem grava cache; data e hora no fim do system prompt.",
+      "plan_section": "docs/desafio-plan.md › Fase 4",
+      "requirements": ["REQ-4", "REQ-8"], "incidents": ["INC-01", "INC-02", "INC-04"], "depends_on": ["F3"],
+      "started_at": null, "completed_at": null,
+      "spec": null,
+      "tasks": [
+        { "id": "T1", "title": "tenant_id na chave do cache exato e filtro no semântico (INC-01)", "status": "not_started", "tdd": "red-green", "commit": null },
+        { "id": "T2", "title": "pergunta pessoal fora do cache (INC-02)", "status": "not_started", "tdd": "red-green", "commit": null },
+        { "id": "T3", "title": "data e hora no fim do system prompt (INC-04)", "status": "not_started", "tdd": "red-green", "commit": null },
+        { "id": "T4", "title": "ADR 0001 e 0003; INC-01, 02 e 04 fora das pendências", "status": "not_started", "tdd": "docs", "commit": null }
+      ],
+      "deliverables": [], "adrs": [], "suite_items_added": [],
+      "pull_request": null,
+      "ci": { "pr_run": null, "main_run": null, "result": "not_run" },
+      "evidence": [], "deviations": [], "open_items": []
+    },
+    {
+      "id": "F5", "name": "Índice acompanha os documentos", "branch": "feature/indice-inc03",
+      "status": "not_started", "stage": "specify",
+      "goal": "reindex remove trechos órfãos de forma transacional e invalida os caches do tenant.",
+      "plan_section": "docs/desafio-plan.md › Fase 5",
+      "requirements": ["REQ-5", "REQ-8"], "incidents": ["INC-03"], "depends_on": ["F4"],
+      "started_at": null, "completed_at": null,
+      "spec": null,
+      "tasks": [
+        { "id": "T1", "title": "reindex remove órfãos, idempotente", "status": "not_started", "tdd": "red-green", "commit": null },
+        { "id": "T2", "title": "invalidação dos caches do tenant", "status": "not_started", "tdd": "red-green", "commit": null },
+        { "id": "T3", "title": "ADR 0002; INC-03 fora das pendências", "status": "not_started", "tdd": "docs", "commit": null }
+      ],
+      "deliverables": [], "adrs": [], "suite_items_added": [],
+      "pull_request": null,
+      "ci": { "pr_run": null, "main_run": null, "result": "not_run" },
+      "evidence": [], "deviations": [], "open_items": []
+    },
+    {
+      "id": "F6", "name": "Defesa contra conteúdo hostil", "branch": "feature/defesa-inc05",
+      "status": "not_started", "stage": "specify",
+      "goal": "Política de conteúdo na publicação (422 com motivo) e no seed; guarda de saída sem cache.",
+      "plan_section": "docs/desafio-plan.md › Fase 6",
+      "requirements": ["REQ-6", "REQ-8"], "incidents": ["INC-05"], "depends_on": ["F5"],
+      "started_at": null, "completed_at": null,
+      "spec": null,
+      "tasks": [
+        { "id": "T1", "title": "content_policy.inspect + testes", "status": "not_started", "tdd": "red-green", "commit": null },
+        { "id": "T2", "title": "422 na publicação e política no seed", "status": "not_started", "tdd": "red-green", "commit": null },
+        { "id": "T3", "title": "output_guard sem cache", "status": "not_started", "tdd": "red-green", "commit": null },
+        { "id": "T4", "title": "ADR 0004; lista de pendências vazia", "status": "not_started", "tdd": "docs", "commit": null }
+      ],
+      "deliverables": [], "adrs": [], "suite_items_added": [],
+      "pull_request": null,
+      "ci": { "pr_run": null, "main_run": null, "result": "not_run" },
+      "evidence": [], "deviations": [], "open_items": []
+    },
+    {
+      "id": "F7", "name": "Gate: rounds locais, prova no CI e ADR", "branch": "feature/gate-ci",
+      "status": "partial", "stage": "implement",
+      "goal": "Três rounds do gate (main, app da v1, app parada), PR demo que reprova e nunca é integrado, ADR 0006.",
+      "plan_section": "docs/desafio-plan.md › Fase 7",
+      "requirements": ["REQ-7", "REQ-8"], "incidents": [], "depends_on": ["F6"],
+      "started_at": null, "completed_at": null,
+      "spec": null,
+      "tasks": [
+        { "id": "T1", "title": "evals/gate.py e regras de reprovação", "status": "done", "tdd": "red-green", "commit": "b99fa68", "notes": "Entregue na F2." },
+        { "id": "T2", "title": ".github/workflows/gate.yml", "status": "done", "tdd": "chore", "commit": "606459c", "notes": "Entregue na F2." },
+        { "id": "T3", "title": "três rounds locais documentados", "status": "not_started", "tdd": "chore", "commit": null },
+        { "id": "T4", "title": "branch demo/reverte-inc01 com PR reprovado (nunca integrado)", "status": "not_started", "tdd": "chore", "commit": null },
+        { "id": "T5", "title": "ADR 0006 (regras do gate e pendências)", "status": "not_started", "tdd": "docs", "commit": null }
+      ],
+      "deliverables": ["evals/gate.py", ".github/workflows/gate.yml"], "adrs": [], "suite_items_added": [],
+      "pull_request": null,
+      "ci": { "pr_run": null, "main_run": null, "result": "not_run" },
+      "evidence": [], "deviations": ["Gate e CI antecipados para a F2."], "open_items": []
+    },
+    {
+      "id": "F8", "name": "Decisões e documentação final", "branch": "feature/decisoes-docs",
+      "status": "not_started", "stage": "specify",
+      "goal": "Threat model, revisão dos ADRs, README com todas as seções e os 2 links do CI, app/CHANGELOG.md.",
+      "plan_section": "docs/desafio-plan.md › Fase 8",
+      "requirements": ["REQ-3", "REQ-8"], "incidents": [], "depends_on": ["F7"],
+      "started_at": null, "completed_at": null,
+      "spec": null,
+      "tasks": [
+        { "id": "T1", "title": "docs/threat-model.md (LLM01/02/04/08)", "status": "not_started", "tdd": "docs", "commit": null },
+        { "id": "T2", "title": "revisão dos ADRs 0001-0006 e docs/incidents/", "status": "not_started", "tdd": "docs", "commit": null },
+        { "id": "T3", "title": "README final", "status": "not_started", "tdd": "docs", "commit": null },
+        { "id": "T4", "title": "app/CHANGELOG.md", "status": "not_started", "tdd": "docs", "commit": null }
+      ],
+      "deliverables": [], "adrs": [], "suite_items_added": [],
+      "pull_request": null,
+      "ci": { "pr_run": null, "main_run": null, "result": "not_run" },
+      "evidence": [], "deviations": [], "open_items": []
+    },
+    {
+      "id": "F9", "name": "Verificação final pelo roteiro do avaliador", "branch": "fix/verificacao-final",
+      "status": "not_started", "stage": "specify",
+      "goal": "Clone limpo do fork e roteiro do avaliador completo; divergências viram fix/* com PR.",
+      "plan_section": "docs/desafio-plan.md › Fase 9",
+      "requirements": ["REQ-1", "REQ-2", "REQ-3", "REQ-4", "REQ-5", "REQ-6", "REQ-7", "REQ-8"], "incidents": [], "depends_on": ["F8"],
+      "started_at": null, "completed_at": null,
+      "spec": null,
+      "tasks": [
+        { "id": "T1", "title": "roteiro do avaliador, passos 1 a 9, em clone limpo", "status": "not_started", "tdd": "chore", "commit": null }
+      ],
+      "deliverables": [], "adrs": [], "suite_items_added": [],
+      "pull_request": null,
+      "ci": { "pr_run": null, "main_run": null, "result": "not_run" },
+      "evidence": [], "deviations": [], "open_items": []
+    }
+  ]
+}

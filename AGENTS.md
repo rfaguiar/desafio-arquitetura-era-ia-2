@@ -90,6 +90,9 @@ Aceite, Roteiro do avaliador) → ADRs em `docs/adr/` → este índice.
 - Ao concluir a fase, abra um PR da branch para a `main` do fork, com descrição do que foi
   feito, dos incidentes e requisitos cobertos e da evidência (saída da suíte ou do gate).
   A próxima fase parte da `main` já com esse PR integrado.
+- O estado de cada fase fica em `docs/specs/status.json` (formato em `docs/specs/status.schema.json`).
+  Atualize-o no início da fase (status, stage, spec) e no PR que a conclui (tasks com commit, PR, CI,
+  evidência, desvios, `summary`), mantendo `summary.pending_incidents` igual a `evals/pending-incidents.json`.
 - Exceção prevista no desafio: o PR que desfaz uma correção de propósito, para provar que o
   gate reprova, é aberto e nunca integrado.
 

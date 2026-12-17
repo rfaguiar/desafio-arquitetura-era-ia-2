@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "status.schema.json",
+  "title": "Estado de implementação SDD do desafio",
+  "description": "Rastreia cada fase de docs/desafio-plan.md pelo ciclo SDD (specify → plan → tasks → implement → review → done), com requisitos, incidentes, tasks, PR, CI e evidência.",
+  "type": "object",
+  "required": ["schema_version", "updated_at", "project", "summary", "requirements", "incidents", "phases"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "updated_at": { "type": "string", "format": "date-time" },
+    "project": {
+      "type": "object",
+      "required": ["name", "repository", "source_of_truth", "plan", "methodology"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "repository": { "type": "string", "description": "Único destino de push, tag e PR (fork)." },
+        "upstream_read_only": { "type": "string" },
+        "source_of_truth": { "type": "string" },
+        "plan": { "type": "string" },
+        "methodology": {
+          "type": "object",
+          "required": ["name", "lifecycle", "artifacts"],
+          "additionalProperties": false,
+          "properties": {
+            "name": { "type": "string" },
+            "reference": { "type": "string" },
+            "lifecycle": { "type": "array", "items": { "$ref": "#/$defs/phaseStage" } },
+            "artifacts": { "type": "array", "items": { "type": "string" } },
+            "task_discipline": { "type": "string" }
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["current_phase", "phases_total", "phases_done", "progress_percent", "baseline", "pending_incidents", "fixed_incidents", "last_gate"],
+      "additionalProperties": false,
+      "properties": {
+        "current_phase": { "type": ["string", "null"] },
+        "next_phase": { "type": ["string", "null"] },
+        "phases_total": { "type": "integer", "minimum": 0 },
+        "phases_done": { "type": "integer", "minimum": 0 },
+        "progress_percent": { "type": "number", "minimum": 0, "maximum": 100 },
+        "baseline": {
+          "type": "object",
+          "required": ["tag", "commit", "file"],
+          "additionalProperties": false,
+          "properties": {
+            "tag": { "type": "string" },
+            "commit": { "type": "string" },
+            "created_at": { "type": "string", "format": "date-time" },
+            "file": { "type": "string" },
+            "items": { "type": "integer" },
+            "pass": { "type": "integer" },
+            "fail": { "type": "integer" },
+            "error": { "type": "integer" }
+          }
+        },
+        "pending_incidents": { "type": "array", "items": { "$ref": "#/$defs/incidentId" } },
+        "fixed_incidents": { "type": "array", "items": { "$ref": "#/$defs/incidentId" } },
+        "last_gate": {
+          "type": "object",
+          "required": ["result", "ref"],
+          "additionalProperties": false,
+          "properties": {
+            "result": { "enum": ["APROVADO", "REPROVADO"] },
+            "ref": { "type": "string" },
+            "ci_run": { "type": "string", "format": "uri" },
+            "checked_at": { "type": "string", "format": "date-time" }
+          }
+        }
+      }
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "source", "phases", "status"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^REQ-\\d+$" },
+          "title": { "type": "string" },
+          "source": { "type": "string" },
+          "phases": { "type": "array", "items": { "$ref": "#/$defs/phaseId" } },
+          "status": { "$ref": "#/$defs/workStatus" },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "incidents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "status", "diagnosis", "fix_phase", "suite_items"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/incidentId" },
+          "title": { "type": "string" },
+          "status": { "enum": ["open", "diagnosed", "covered", "fixed"], "description": "open → diagnosed (doc) → covered (itens na baseline) → fixed (itens passam e fora da lista de pendências)." },
+          "owasp_llm": { "type": "array", "items": { "type": "string" } },
+          "diagnosis": { "type": "string" },
+          "root_cause": { "type": "string" },
+          "fix_phase": { "$ref": "#/$defs/phaseId" },
+          "fix_commits": { "type": "array", "items": { "type": "string" } },
+          "adr": { "type": ["string", "null"] },
+          "suite_items": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "phases": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/phase" }
+    }
+  },
+  "$defs": {
+    "phaseId": { "type": "string", "pattern": "^F\\d+$" },
+    "incidentId": { "type": "string", "pattern": "^INC-0[1-6]$" },
+    "phaseStage": { "enum": ["specify", "plan", "tasks", "implement", "review", "done"] },
+    "workStatus": { "enum": ["not_started", "in_progress", "partial", "done", "blocked", "skipped"] },
+    "phase": {
+      "type": "object",
+      "required": ["id", "name", "branch", "status", "stage", "goal", "requirements", "incidents", "spec", "tasks", "pull_request"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/phaseId" },
+        "name": { "type": "string" },
+        "branch": { "type": "string" },
+        "status": { "$ref": "#/$defs/workStatus" },
+        "stage": { "$ref": "#/$defs/phaseStage" },
+        "goal": { "type": "string" },
+        "plan_section": { "type": "string" },
+        "requirements": { "type": "array", "items": { "type": "string" } },
+        "incidents": { "type": "array", "items": { "$ref": "#/$defs/incidentId" } },
+        "depends_on": { "type": "array", "items": { "$ref": "#/$defs/phaseId" } },
+        "started_at": { "type": ["string", "null"], "format": "date-time" },
+        "completed_at": { "type": ["string", "null"], "format": "date-time" },
+        "spec": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "spec": { "type": "string" },
+            "plan": { "type": "string" },
+            "tasks": { "type": "string" },
+            "acceptance_criteria": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["id", "status"],
+                "additionalProperties": false,
+                "properties": {
+                  "id": { "type": "string" },
+                  "description": { "type": "string" },
+                  "status": { "$ref": "#/$defs/workStatus" },
+                  "notes": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "tasks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "title", "status"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "pattern": "^T\\d+$" },
+              "title": { "type": "string" },
+              "status": { "$ref": "#/$defs/workStatus" },
+              "tdd": { "enum": ["red-green", "docs", "chore"] },
+              "commit": { "type": ["string", "null"] },
+              "commit_message": { "type": "string" },
+              "notes": { "type": "string" }
+            }
+          }
+        },
+        "deliverables": { "type": "array", "items": { "type": "string" } },
+        "adrs": { "type": "array", "items": { "type": "string" } },
+        "suite_items_added": { "type": "array", "items": { "type": "string" } },
+        "pull_request": {
+          "type": ["object", "null"],
+          "required": ["number", "url", "state"],
+          "additionalProperties": false,
+          "properties": {
+            "number": { "type": "integer" },
+            "url": { "type": "string", "format": "uri" },
+            "state": { "enum": ["open", "merged", "closed"] },
+            "merged_at": { "type": ["string", "null"], "format": "date-time" },
+            "merge_commit": { "type": ["string", "null"] }
+          }
+        },
+        "ci": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "pr_run": { "type": ["string", "null"], "format": "uri" },
+            "main_run": { "type": ["string", "null"], "format": "uri" },
+            "result": { "enum": ["success", "failure", "not_run"] }
+          }
+        },
+        "evidence": { "type": "array", "items": { "type": "string" } },
+        "deviations": { "type": "array", "items": { "type": "string" } },
+        "open_items": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}
