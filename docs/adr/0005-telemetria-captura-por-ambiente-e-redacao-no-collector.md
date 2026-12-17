@@ -4,7 +4,7 @@
 - Data: 2026-12-17
 - Nível: corporativa
 - Incidente: INC-06
-- Itens da suíte: `inc06-sem-pii-no-jaeger`, `inc06-sem-conteudo-em-producao`, `obs-spans-por-etapa`, `obs-genai-atributos`
+- Itens da suíte: `inc06-sem-pii-no-jaeger`, `inc06-sem-conteudo-em-producao`, `obs-spans-por-etapa`, `obs-genai-atributos`, `obs-spans-pergunta-pessoal`
 
 ## Contexto
 
@@ -56,9 +56,9 @@ ficaria dividida entre dois lugares. A opção 1 não protege o development, ond
 precisam aparecer.
 
 Os spans seguem uma etapa por span:
-- `cache.exact.lookup`;
+- `cache.exact.lookup` (na pergunta pessoal, que não lê o cache, o span existe com `app.cache.skipped=personal`);
 - `embeddings text-embedding-fake`;
-- `cache.semantic.lookup`;
+- `cache.semantic.lookup` (idem);
 - `hr.get_employee`;
 - `retrieval.search`, com a contagem e os `doc_id`;
 - `chat gpt-fake-large`;

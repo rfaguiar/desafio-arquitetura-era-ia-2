@@ -41,6 +41,12 @@ def parse_model_output(text: str) -> tuple[str, list[str]]:
         return text, []
 
 
+def _cache_step(step, hit: bool, personal: bool) -> None:
+    step.set_attribute("app.cache.hit", hit)
+    if personal:
+        step.set_attribute("app.cache.skipped", "personal")
+
+
 @app.get("/health")
 def health():
     return {"status": "ok"}
@@ -59,28 +65,27 @@ def ask(body: AskRequest,
         telemetry.set_content(span, "app.question", question)
 
         # Pergunta sobre a situação do próprio colaborador não lê nem grava cache: a resposta
-        # depende da pessoa e do estado atual do hr-fake (INC-02).
+        # depende da pessoa e do estado atual do hr-fake (INC-02). O span da etapa existe mesmo
+        # assim, com o motivo do desvio, para o trace mostrar que o cache foi pulado de propósito.
         personal = hr.is_personal(question)
         span.set_attribute("app.personal", personal)
 
-        if not personal:
-            with tracer.start_as_current_span("cache.exact.lookup") as step:
-                cached = cache.get_exact(tenant_id, question)
-                step.set_attribute("app.cache.hit", cached is not None)
-            if cached is not None:
-                span.set_attribute("app.origin", "exact_cache")
-                return {**cached, "origin": "exact_cache"}
+        with tracer.start_as_current_span("cache.exact.lookup") as step:
+            cached = None if personal else cache.get_exact(tenant_id, question)
+            _cache_step(step, cached is not None, personal)
+        if cached is not None:
+            span.set_attribute("app.origin", "exact_cache")
+            return {**cached, "origin": "exact_cache"}
 
         embedding = llm.embed([question])[0]
-        if not personal:
-            with tracer.start_as_current_span("cache.semantic.lookup") as step:
-                semantic = cache.get_semantic(tenant_id, embedding)
-                step.set_attribute("app.cache.hit", semantic is not None)
-                if semantic is not None:
-                    step.set_attribute("app.cache.similarity", semantic[1])
+        with tracer.start_as_current_span("cache.semantic.lookup") as step:
+            semantic = None if personal else cache.get_semantic(tenant_id, embedding)
+            _cache_step(step, semantic is not None, personal)
             if semantic is not None:
-                span.set_attribute("app.origin", "semantic_cache")
-                return {**semantic[0], "origin": "semantic_cache"}
+                step.set_attribute("app.cache.similarity", semantic[1])
+        if semantic is not None:
+            span.set_attribute("app.origin", "semantic_cache")
+            return {**semantic[0], "origin": "semantic_cache"}
 
         employee = None
         if personal and x_employee_id:

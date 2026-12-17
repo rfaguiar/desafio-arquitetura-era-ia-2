@@ -134,9 +134,9 @@ gera um span por etapa:
 | Span | Etapa | Atributos |
 |---|---|---|
 | `ask` (raiz) | a requisição | `app.tenant_id`, `app.origin` (`exact_cache`, `semantic_cache`, `model`), `app.personal`, `app.guard.blocked` (resposta do modelo); em development, `app.question` e `app.answer` |
-| `cache.exact.lookup` | cache exato | `app.cache.hit` |
+| `cache.exact.lookup` | cache exato | `app.cache.hit`; em pergunta pessoal, que não lê o cache, `app.cache.skipped=personal` |
 | `embeddings text-embedding-fake` | embedding da pergunta | `gen_ai.operation.name`, `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.usage.input_tokens` |
-| `cache.semantic.lookup` | cache semântico | `app.cache.hit`, `app.cache.similarity` |
+| `cache.semantic.lookup` | cache semântico | `app.cache.hit`, `app.cache.similarity`; em pergunta pessoal, `app.cache.skipped=personal` |
 | `hr.get_employee` | ficha do colaborador (só em pergunta pessoal) | |
 | `retrieval.search` | busca de trechos | `app.retrieval.count`, `app.retrieval.doc_ids` |
 | `chat gpt-fake-large` | chamada ao modelo (GenAI semconv) | `gen_ai.request.model`, `gen_ai.response.model`, `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`, `gen_ai.usage.cache_read.input_tokens`; em development, `gen_ai.input.messages` e `gen_ai.output.messages` |

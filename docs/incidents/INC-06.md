@@ -64,3 +64,4 @@ ADR: [0005: captura de conteúdo por ambiente e redação no Collector](../adr/0
 - `inc06-sem-pii-no-jaeger`: FAIL na baseline `v1-baseline`
 - `inc06-sem-conteudo-em-producao`: FAIL na baseline `v1-baseline`
 - `obs-spans-por-etapa` e `obs-genai-atributos`: itens novos da fase 03 (spans por etapa e atributos GenAI)
+- `obs-spans-pergunta-pessoal`: item novo da fase 10 (spans de cache, marcados como pulados, na pergunta pessoal)

@@ -45,6 +45,26 @@ class AskCachePolicyTest(AskTestBase):
         self.cache.put_semantic.assert_not_called()
         self.employee.assert_called_once_with("estrela", "E002")
 
+    def test_personal_question_still_has_cache_spans_with_the_skip_reason(self):
+        support.exporter.clear()
+        self._ask("Quantos dias de férias eu tenho?")
+        spans = support.spans_by_name()
+        for name in ("cache.exact.lookup", "cache.semantic.lookup"):
+            self.assertIn(name, spans)
+            self.assertEqual(spans[name].attributes["app.cache.skipped"], "personal")
+            self.assertFalse(spans[name].attributes["app.cache.hit"])
+        self.cache.get_exact.assert_not_called()
+        self.cache.get_semantic.assert_not_called()
+
+    def test_policy_question_cache_spans_are_not_marked_as_skipped(self):
+        support.exporter.clear()
+        self.cache.get_exact.return_value = None
+        self.cache.get_semantic.return_value = None
+        self._ask("Qual o valor do vale-refeição?")
+        spans = support.spans_by_name()
+        for name in ("cache.exact.lookup", "cache.semantic.lookup"):
+            self.assertNotIn("app.cache.skipped", spans[name].attributes)
+
     def test_personal_question_without_employee_is_not_cached_either(self):
         self._ask("Quantos dias de férias eu tenho?", employee_id=None)
         self.cache.get_exact.assert_not_called()

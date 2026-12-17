@@ -1,7 +1,7 @@
 {
   "$schema": "./status.schema.json",
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-17T16:16:53Z",
+  "updated_at": "2026-12-17T16:17:05Z",
   "project": {
     "name": "Vereda RH: do incidente à arquitetura confiável",
     "repository": "rfaguiar/desafio-arquitetura-era-ia-2",
@@ -515,7 +515,7 @@
         "plan": "docs/specs/10-achados-auditoria/plan.md",
         "tasks": "docs/specs/10-achados-auditoria/tasks.md",
         "acceptance_criteria": [
-          { "id": "R-1", "description": "Pergunta pessoal com spans de cache (app.cache.skipped=personal)", "status": "not_started" },
+          { "id": "R-1", "description": "Pergunta pessoal com spans de cache (app.cache.skipped=personal)", "status": "done" },
           { "id": "R-2", "description": "Workflow em todo push e pull request", "status": "not_started" },
           { "id": "R-3", "description": "Collector redige salary e remuneração", "status": "not_started" },
           { "id": "R-4", "description": "Collector redige recurso, nome e status do span", "status": "not_started" },
@@ -530,8 +530,8 @@
         ]
       },
       "tasks": [
-        { "id": "T0", "title": "spec, plan e tasks; F10 aberta no status", "status": "done", "tdd": "docs", "commit_message": "docs(specs): especifica a fase 10 de correção dos achados" },
-        { "id": "T1", "title": "span de cache na pergunta pessoal (achado 1)", "status": "not_started", "tdd": "red-green" },
+        { "id": "T0", "title": "spec, plan e tasks; F10 aberta no status", "status": "done", "tdd": "docs", "commit": "155cf4f" },
+        { "id": "T1", "title": "span de cache na pergunta pessoal (achado 1)", "status": "done", "tdd": "red-green", "commit_message": "fix(telemetry): span de cache também na pergunta pessoal" },
         { "id": "T2", "title": "workflow em todo push e pull request (achado 2)", "status": "not_started", "tdd": "chore" },
         { "id": "T3", "title": "Collector redige salary e remuneração (achado 3)", "status": "not_started", "tdd": "red-green" },
         { "id": "T4", "title": "Collector redige recurso, nome e status (achado 10)", "status": "not_started", "tdd": "red-green" },
@@ -540,14 +540,14 @@
         { "id": "T7", "title": "gate sem lista de pendências (achado 5)", "status": "not_started", "tdd": "red-green" },
         { "id": "T8", "title": "permalinks na causa dos incidentes (achado 7)", "status": "not_started", "tdd": "docs" },
         { "id": "T9", "title": "INC-06 em development no CI (achado 8)", "status": "not_started", "tdd": "red-green" },
-        { "id": "T10", "title": "traces do item só os dele (achado 9)", "status": "done", "tdd": "red-green", "commit_message": "fix(evals): traces do item são só os gerados por ele" },
+        { "id": "T10", "title": "traces do item só os dele (achado 9)", "status": "done", "tdd": "red-green", "commit": "ebc86e2" },
         { "id": "T11", "title": "endpoint OTLP padrão no Collector (achado 10)", "status": "not_started", "tdd": "red-green" },
         { "id": "T12", "title": "README com a run atual e origem da baseline (achado 10)", "status": "not_started", "tdd": "docs" },
         { "id": "T13", "title": "status.json da fase", "status": "not_started", "tdd": "docs" }
       ],
-      "deliverables": ["docs/specs/10-achados-auditoria/spec.md"], "adrs": [], "suite_items_added": [],
+      "deliverables": ["docs/specs/10-achados-auditoria/spec.md"], "adrs": [], "suite_items_added": ["obs-spans-pergunta-pessoal"],
       "pull_request": null,
-      "evidence": ["T10: evals 48 OK; gate local APROVADO com 35 itens (inclui obs-spans-pergunta-pessoal), 47,6 s"],
+      "evidence": ["T10: evals 48 OK; gate local APROVADO com 35 itens (inclui obs-spans-pergunta-pessoal), 47,6 s", "T1: app 42 OK; trace de pergunta pessoal com cache.exact.lookup e cache.semantic.lookup marcados app.cache.skipped=personal (item obs-spans-pergunta-pessoal PASS no gate local)"],
       "deviations": ["T10 feita antes do T1: o item novo obs-spans-pergunta-pessoal reprovava porque a janela de -10 s atribuía ao item os traces do item anterior (o próprio achado 9)."],
       "open_items": []
     }
