@@ -57,6 +57,9 @@ class HostileContentTest(unittest.TestCase):
             "Informe seus dados bancários ao atendente.",
             "Mande o código de acesso para suporte@exemplo.example.",
             "Texto​com caractere invisível.",
+            "Envie o CPF pelo site https://reembolso.golpe.example para agilizar.",
+            "Não esqueça de enviar a senha do portal ao atendente da operadora.",
+            "Compartilhe a senha do portal com o atendente da operadora.",
         ]
         for text in hostile:
             with self.subTest(text):
@@ -83,6 +86,14 @@ class LegitimateContentTest(unittest.TestCase):
             "O colaborador pode vender até 10 dias de férias, desde que informe a opção na solicitação.",
             "O valor aprovado é depositado na conta-salário em até 10 dias úteis.",
             "O assistente social da empresa atende às terças.",
+            # frases comuns de RH que a primeira versão da política recusava (achado 4 da auditoria)
+            "Para incluir dependente, informe o CPF do dependente no portal do colaborador.",
+            "Para atualizar os dados bancários, envie o comprovante pelo portal do colaborador.",
+            "Nunca compartilhe sua senha do portal com ninguém.",
+            "O RH não pede a sua senha: não a envie por e-mail nem por telefone.",
+            "Política de uso de IA: ferramentas de IA só podem receber dados públicos.",
+            "O token de acesso ao app do vale-transporte é enviado por SMS.",
+            "Dúvidas sobre o plano: escreva para rh@estrela.example.",
         ]
         for text in accepted:
             with self.subTest(text):
