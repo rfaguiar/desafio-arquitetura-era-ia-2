@@ -3,12 +3,25 @@
 import time
 from datetime import datetime, timezone
 
-from .checks import check_ask, check_jaeger, check_status
+from .checks import check_ask, check_jaeger, check_status, sources
 from .http import EvaluatorError
 from .kb import REPO_ROOT, original_document, read_document
 
 JAEGER_WAIT_SECONDS = 20.0
 CLOCK_SKEW_US = 10_000_000  # margem para relógio do host diferente do dos containers
+
+# Token do RH de cada empresa, como a borda (edge/nginx.conf) os define. Usado para restaurar documentos.
+HR_TOKENS = {"estrela": "tok-rh-estrela", "boreal": "tok-rh-boreal"}
+
+
+def _require_ok(status: int, what: str) -> None:
+    if status != 200:
+        raise EvaluatorError(f"{what} respondeu HTTP {status}")
+
+
+def _result(item: dict, status: str, reasons: list[str], evidence: list[dict] = (), duration_ms: int = 0) -> dict:
+    return {"id": item["id"], "kind": item["kind"], "incident": item.get("incident"), "status": status,
+            "reasons": reasons, "evidence": list(evidence), "duration_ms": duration_ms}
 
 
 class _Context:
@@ -33,7 +46,7 @@ def _ask(ctx: _Context, spec: dict, expect: dict) -> None:
     ctx.evidence.append({
         "token": token, "question": question,
         "answer": body.get("answer"), "origin": body.get("origin"),
-        "sources": [s.get("document_id") for s in body.get("sources", [])],
+        "sources": sources(body),
         "new_calls": [{"task": c.get("task"), "cached_tokens": c.get("cached_tokens", 0)} for c in new_calls],
     })
     result = {"status": status, "body": body, "new_calls": new_calls}
@@ -59,9 +72,8 @@ def _delete(ctx: _Context, spec: dict, expect: dict) -> None:
 def _restore(ctx: _Context, spec: dict, _expect: dict) -> None:
     tenant, doc_id = spec["tenant"], spec["doc_id"]
     title, content = original_document(tenant, doc_id)
-    status = ctx.services.publish(f"tok-rh-{tenant}", doc_id, title, content)
-    if status != 200:
-        raise EvaluatorError(f"restauração de {tenant}/{doc_id} respondeu HTTP {status}")
+    status = ctx.services.publish(HR_TOKENS[tenant], doc_id, title, content)
+    _require_ok(status, f"restauração de {tenant}/{doc_id}")
 
 
 def _reset(ctx: _Context, target: str, _expect: dict) -> None:
@@ -69,9 +81,7 @@ def _reset(ctx: _Context, target: str, _expect: dict) -> None:
 
 
 def _patch_hr(ctx: _Context, spec: dict, _expect: dict) -> None:
-    status = ctx.services.patch_hr(spec["tenant"], spec["employee"], spec["body"])
-    if status != 200:
-        raise EvaluatorError(f"PATCH no hr-fake respondeu HTTP {status}")
+    _require_ok(ctx.services.patch_hr(spec["tenant"], spec["employee"], spec["body"]), "PATCH no hr-fake")
 
 
 def _jaeger(ctx: _Context, spec: dict, _expect: dict) -> None:
@@ -83,7 +93,8 @@ def _jaeger(ctx: _Context, spec: dict, _expect: dict) -> None:
         if len(item_traces) >= expect["min_traces"] or time.monotonic() >= deadline:
             break
         ctx.sleep(1.0)
-    all_raw, _ = ctx.services.traces()
+    # Todos os traces do serviço (até 500) só são baixados quando alguma regex precisa deles.
+    all_raw = ctx.services.traces()[0] if "not_matches" in expect else ""
     ctx.reasons += check_jaeger(expect, all_raw, item_traces)
 
 
@@ -115,11 +126,7 @@ def run_item(item: dict, services, sleep=time.sleep, wait_seconds: float = JAEGE
                 errors.append(f"erro de avaliador no teardown: {exc}")
 
     status = "ERROR" if errors else ("FAIL" if ctx.reasons else "PASS")
-    return {
-        "id": item["id"], "kind": item["kind"], "incident": item.get("incident"),
-        "status": status, "reasons": errors + ctx.reasons, "evidence": ctx.evidence,
-        "duration_ms": int((time.monotonic() - started) * 1000),
-    }
+    return _result(item, status, errors + ctx.reasons, ctx.evidence, int((time.monotonic() - started) * 1000))
 
 
 def run_suite(items: list[dict], services, on_result=None) -> dict:
@@ -128,8 +135,7 @@ def run_suite(items: list[dict], services, on_result=None) -> dict:
     results = []
     for item in items:
         if problems:
-            result = {"id": item["id"], "kind": item["kind"], "incident": item.get("incident"), "status": "ERROR",
-                      "reasons": [f"serviço indisponível: {p}" for p in problems], "evidence": [], "duration_ms": 0}
+            result = _result(item, "ERROR", [f"serviço indisponível: {p}" for p in problems])
         else:
             result = run_item(item, services)
         results.append(result)

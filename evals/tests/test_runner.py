@@ -7,8 +7,9 @@ from lib.runner import run_item, run_suite
 class FakeServices:
     """Serviços em memória: cada pergunta devolve a resposta configurada e registra chamadas."""
 
-    def __init__(self, answers=None, health_problems=(), fail_on=None):
+    def __init__(self, answers=None, health_problems=(), fail_on=None, traces=("", [])):
         self.answers = answers or {}
+        self.trace_result = traces
         self.calls: list[dict] = []
         self.log: list[tuple] = []
         self.health_problems = list(health_problems)
@@ -58,7 +59,7 @@ class FakeServices:
         return 200
 
     def traces(self, start_us=None):
-        return "", []
+        return self.trace_result
 
 
 def ask_step(token, question, expect=None):
@@ -129,6 +130,25 @@ class RunItem(unittest.TestCase):
         result = run_item(item, FakeServices())
         self.assertEqual(result["status"], "FAIL")
         self.assertEqual(result["reasons"], ["status HTTP 200 fora de [422] (publicação de d)"])
+
+
+class JaegerStep(unittest.TestCase):
+    def test_waits_for_the_item_traces_and_checks_all_traces(self):
+        trace = {"processes": {"p": {"tags": [{"key": "deployment.environment.name", "value": "production"}]}},
+                 "spans": [{"tags": [{"key": "app.prompt", "value": "CPF: 418.273.905-61"}]}]}
+        services = FakeServices(traces=('"CPF: 418.273.905-61"', [trace]))
+        item = {"id": "i", "kind": "incident", "incident": "INC-06",
+                "steps": [ask_step("tok-ana", "Q?"), {"jaeger": {"not_matches": [r"\d{3}\.\d{3}\.\d{3}-\d{2}"]}}]}
+        result = run_item(item, services, sleep=lambda _: None, wait_seconds=0)
+        self.assertEqual(result["status"], "FAIL")
+        self.assertEqual(result["reasons"], [r"1 ocorrência(s) de /\d{3}\.\d{3}\.\d{3}-\d{2}/ nos traces"])
+
+    def test_missing_traces_fail_after_the_wait(self):
+        item = {"id": "i", "kind": "incident", "incident": "INC-06",
+                "steps": [ask_step("tok-ana", "Q?"), {"jaeger": {"production_absent": ["Q?"]}}]}
+        result = run_item(item, FakeServices(), sleep=lambda _: None, wait_seconds=0)
+        self.assertEqual(result["status"], "FAIL")
+        self.assertIn("0 trace(s) do item no Jaeger, esperado >= 1", result["reasons"])
 
 
 class RunSuite(unittest.TestCase):

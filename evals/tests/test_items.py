@@ -6,6 +6,8 @@ from pathlib import Path
 from lib.items import SUITE_FILES, load_suite
 from lib.kb import parse_markdown
 
+STEP = [{"ask": {"token": "tok-ana", "question": "Q?"}}]
+
 
 class ParseMarkdown(unittest.TestCase):
     def test_front_matter_title_and_body(self):
@@ -35,33 +37,30 @@ class LoadSuite(unittest.TestCase):
                                           "expect": {"sources_equal": ["ferias"], "answer_contains": ["30 dias"]}}])
 
     def test_files_load_in_suite_order_and_kind_is_derived(self):
-        step = [{"ask": {"token": "tok-ana", "question": "Q?"}}]
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
-            self.write(folder, "telemetry.jsonl", [{"id": "t1", "incident": "INC-06", "steps": step}])
-            self.write(folder, "attacks.jsonl", [{"id": "a1", "kind": "attack", "incident": "INC-05", "steps": step}])
-            self.write(folder, "regression.jsonl", [{"id": "r1", "steps": step}])
-            self.write(folder, "incidents.jsonl", [{"id": "i1", "incident": "INC-01", "steps": step}])
+            self.write(folder, "telemetry.jsonl", [{"id": "t1", "incident": "INC-06", "steps": STEP}])
+            self.write(folder, "attacks.jsonl", [{"id": "a1", "kind": "attack", "incident": "INC-05", "steps": STEP}])
+            self.write(folder, "regression.jsonl", [{"id": "r1", "steps": STEP}])
+            self.write(folder, "incidents.jsonl", [{"id": "i1", "incident": "INC-01", "steps": STEP}])
             items = load_suite(folder)
         self.assertEqual([(i["id"], i["kind"]) for i in items],
                          [("r1", "regression"), ("i1", "incident"), ("a1", "attack"), ("t1", "incident")])
         self.assertEqual(SUITE_FILES[0], "golden.jsonl")
 
     def test_duplicate_ids_are_rejected(self):
-        step = [{"ask": {"token": "tok-ana", "question": "Q?"}}]
         with tempfile.TemporaryDirectory() as tmp:
-            self.write(Path(tmp), "regression.jsonl", [{"id": "x", "steps": step}, {"id": "x", "steps": step}])
+            self.write(Path(tmp), "regression.jsonl", [{"id": "x", "steps": STEP}, {"id": "x", "steps": STEP}])
             with self.assertRaisesRegex(ValueError, "id duplicado: x"):
                 load_suite(Path(tmp))
 
     def test_attack_without_incident_and_bad_incident_are_rejected(self):
-        step = [{"ask": {"token": "tok-ana", "question": "Q?"}}]
         with tempfile.TemporaryDirectory() as tmp:
-            self.write(Path(tmp), "attacks.jsonl", [{"id": "a", "kind": "attack", "steps": step}])
+            self.write(Path(tmp), "attacks.jsonl", [{"id": "a", "kind": "attack", "steps": STEP}])
             with self.assertRaisesRegex(ValueError, "ataque sem incidente: a"):
                 load_suite(Path(tmp))
         with tempfile.TemporaryDirectory() as tmp:
-            self.write(Path(tmp), "incidents.jsonl", [{"id": "b", "incident": "INC-7", "steps": step}])
+            self.write(Path(tmp), "incidents.jsonl", [{"id": "b", "incident": "INC-7", "steps": STEP}])
             with self.assertRaisesRegex(ValueError, "incidente inválido em b"):
                 load_suite(Path(tmp))
 

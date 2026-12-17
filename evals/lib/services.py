@@ -54,7 +54,7 @@ class Services:
         return calls[0]["id"] if calls else None
 
     def calls_since(self, marker: str | None) -> list[dict]:
-        _, calls = request_json("GET", f"{self.provider}/admin/calls?last=50")
+        _, calls = request_json("GET", f"{self.provider}/admin/calls?last=200")
         new = []
         for call in calls or []:
             if call["id"] == marker:
@@ -81,4 +81,7 @@ class Services:
         status, raw = request("GET", f"{self.jaeger}/api/traces?{urllib.parse.urlencode(params)}")
         if status != 200:
             raise EvaluatorError(f"Jaeger respondeu HTTP {status}")
-        return raw, (json.loads(raw).get("data") or [])
+        try:
+            return raw, (json.loads(raw).get("data") or [])
+        except json.JSONDecodeError as exc:
+            raise EvaluatorError(f"Jaeger devolveu resposta que não é JSON: {raw[:200]}") from exc

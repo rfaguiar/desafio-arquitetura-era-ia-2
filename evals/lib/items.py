@@ -38,6 +38,7 @@ def _normalize(item: dict) -> dict:
 
 def load_suite(folder: Path) -> list[dict]:
     items: list[dict] = []
+    seen: set[str] = set()
     for name in SUITE_FILES:
         path = folder / name
         if not path.exists():
@@ -50,12 +51,9 @@ def load_suite(folder: Path) -> list[dict]:
             except json.JSONDecodeError as exc:
                 raise ValueError(f"{name}:{number}: JSON inválido: {exc}") from exc
             item = _from_golden(line) if name == "golden.jsonl" else _normalize(line)
+            if item["id"] in seen:
+                raise ValueError(f"id duplicado: {item['id']} ({name}:{number})")
+            seen.add(item["id"])
             item["file"] = name
             items.append(item)
-
-    seen: set[str] = set()
-    for item in items:
-        if item["id"] in seen:
-            raise ValueError(f"id duplicado: {item['id']}")
-        seen.add(item["id"])
     return items

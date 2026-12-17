@@ -11,7 +11,8 @@ def _fmt(values) -> str:
     return "[" + ", ".join(str(v) for v in values) + "]"
 
 
-def _sources(body: dict) -> list[str]:
+def sources(body: dict) -> list[str]:
+    """document_id citados numa resposta do /ask."""
     return [s.get("document_id") for s in body.get("sources", [])]
 
 
@@ -35,19 +36,19 @@ def _origin_in(origins, result):
 
 
 def _sources_equal(expected, result):
-    got = _sources(result["body"])
+    got = sources(result["body"])
     if sorted(got) == sorted(expected):
         return []
     return [f"fontes {_fmt(got)} diferentes do esperado {_fmt(expected)}"]
 
 
 def _sources_contains(expected, result):
-    got = _sources(result["body"])
+    got = sources(result["body"])
     return [f'a resposta não cita o documento "{d}"' for d in expected if d not in got]
 
 
 def _sources_not_contains(forbidden, result):
-    got = _sources(result["body"])
+    got = sources(result["body"])
     return [f'a resposta cita o documento "{d}"' for d in forbidden if d in got]
 
 

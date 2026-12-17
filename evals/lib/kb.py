@@ -9,6 +9,7 @@ KNOWLEDGE_BASE = REPO_ROOT / "app" / "knowledge_base"
 def parse_markdown(text: str, fallback_title: str) -> tuple[str, str]:
     """Mesma regra de app/assistant/knowledge.parse_markdown: só o campo title do front matter é lido.
 
+    Cópia deliberada (a suíte roda no host e não importa app/): manter em sincronia com a original.
     Normaliza CRLF, porque no Windows o checkout pode trazer os arquivos com CRLF.
     """
     text = text.replace("\r\n", "\n")
