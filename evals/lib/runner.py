@@ -88,14 +88,17 @@ def _jaeger(ctx: _Context, spec: dict, _expect: dict) -> None:
     expect = dict(spec)
     expect.setdefault("min_traces", ctx.asks)
     deadline = time.monotonic() + ctx.wait_seconds
+    # Os spans de um trace podem chegar em lotes diferentes: repete até a expectativa
+    # ser atendida ou o prazo acabar, e reprova com os motivos da última leitura.
     while True:
         _, item_traces = ctx.services.traces(start_us=ctx.started_us - CLOCK_SKEW_US)
-        if len(item_traces) >= expect["min_traces"] or time.monotonic() >= deadline:
+        # Todos os traces do serviço (até 500) só são baixados quando alguma regex precisa deles.
+        all_raw = ctx.services.traces()[0] if "not_matches" in expect else ""
+        reasons = check_jaeger(expect, all_raw, item_traces)
+        if not reasons or time.monotonic() >= deadline:
             break
         ctx.sleep(1.0)
-    # Todos os traces do serviço (até 500) só são baixados quando alguma regex precisa deles.
-    all_raw = ctx.services.traces()[0] if "not_matches" in expect else ""
-    ctx.reasons += check_jaeger(expect, all_raw, item_traces)
+    ctx.reasons += reasons
 
 
 STEPS = {"ask": _ask, "publish": _publish, "delete": _delete, "restore": _restore,
