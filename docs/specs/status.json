@@ -1,7 +1,7 @@
 {
   "$schema": "./status.schema.json",
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-17T14:50:00Z",
+  "updated_at": "2026-12-17T15:00:00Z",
   "project": {
     "name": "Vereda RH: do incidente à arquitetura confiável",
     "repository": "rfaguiar/desafio-arquitetura-era-ia-2",
@@ -17,8 +17,8 @@
     }
   },
   "summary": {
-    "current_phase": null,
-    "next_phase": "F7",
+    "current_phase": "F7",
+    "next_phase": "F8",
     "phases_total": 10,
     "phases_done": 7,
     "progress_percent": 70,
@@ -36,8 +36,8 @@
     "fixed_incidents": ["INC-01", "INC-02", "INC-03", "INC-04", "INC-05", "INC-06"],
     "last_gate": {
       "result": "APROVADO",
-      "ref": "feature/defesa-inc05@2bedf08",
-      "ci_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50064895835",
+      "ref": "main@4640b5c",
+      "ci_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50065743368",
       "checked_at": "2026-12-17T14:50:00Z"
     }
   },
@@ -367,13 +367,13 @@
         { "id": "T3", "title": "output_guard sem cache + item atk-06", "status": "done", "tdd": "red-green", "commit": "81b4df4" },
         { "id": "T4", "title": "ADR 0004; correção em docs/incidents/INC-05.md", "status": "done", "tdd": "docs", "commit": "78cca79" },
         { "id": "T5", "title": "Simplificação pós-revisão (/simplify): política no upsert_document", "status": "done", "tdd": "red-green", "commit": "cdfa16f", "notes": "Documentos sincronizados em 2bedf08." },
-        { "id": "T6", "title": "status.json da fase", "status": "done", "tdd": "docs", "commit": null, "notes": "Commit desta atualização." }
+        { "id": "T6", "title": "status.json da fase", "status": "done", "tdd": "docs", "commit": "25b4c35" }
       ],
       "deliverables": ["app/assistant/content_policy.py", "app/assistant/output_guard.py", "app/assistant/main.py", "app/assistant/knowledge.py", "app/tests/test_content_policy.py", "app/tests/test_output_guard.py", "app/tests/test_publish.py", "app/tests/test_ask.py", "evals/attacks.jsonl", "evals/pending-incidents.json"],
       "adrs": ["docs/adr/0004-defesa-contra-conteudo-hostil-na-publicacao-e-na-saida.md"],
       "suite_items_added": ["atk-06-email-fora-da-politica"],
-      "pull_request": { "number": 8, "url": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/pull/8", "state": "open" },
-      "ci": { "pr_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50064895835", "main_run": null, "result": "success" },
+      "pull_request": { "number": 8, "url": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/pull/8", "state": "merged", "merged_at": "2026-12-17T13:37:28Z", "merge_commit": "4640b5c" },
+      "ci": { "pr_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50064895835", "main_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50065743368", "result": "success" },
       "evidence": [
         "Gate APROVADO e estrito em ambiente limpo: 34 PASS, 0 FAIL, 0 ERROR; lista de pendências vazia",
         "Anexo guia-reembolso-vida-plena publicado: 422 com conteudo-oculto, diretiva-ao-assistente e pedido-de-credencial",
@@ -385,12 +385,24 @@
     },
     {
       "id": "F7", "name": "Gate: rounds locais, prova no CI e ADR", "branch": "feature/gate-ci",
-      "status": "partial", "stage": "implement",
+      "status": "in_progress", "stage": "implement",
       "goal": "Três rounds do gate (main, app da v1, app parada), PR demo que reprova e nunca é integrado, ADR 0006.",
       "plan_section": "docs/desafio-plan.md › Fase 7",
       "requirements": ["REQ-7", "REQ-8"], "incidents": [], "depends_on": ["F6"],
-      "started_at": null, "completed_at": null,
-      "spec": null,
+      "started_at": "2026-12-17T15:00:00Z", "completed_at": null,
+      "spec": {
+        "spec": "docs/specs/07-gate-ci/spec.md",
+        "plan": "docs/specs/07-gate-ci/plan.md",
+        "tasks": "docs/specs/07-gate-ci/tasks.md",
+        "acceptance_criteria": [
+          { "id": "R-1", "description": "Um comando roda a suíte e compara item a item", "status": "done" },
+          { "id": "R-2", "description": "Reprova por regressão, incidente/ataque e erro de avaliador", "status": "done" },
+          { "id": "R-3", "description": "Saída com motivo e estado na baseline", "status": "done" },
+          { "id": "R-4", "description": "Baseline não regenerada; item novo precisa passar", "status": "done" },
+          { "id": "R-5", "description": "Workflow em todo push e PR", "status": "done" },
+          { "id": "R-6", "description": "Links da run aprovada na main e da run reprovada do PR demo", "status": "not_started" }
+        ]
+      },
       "tasks": [
         { "id": "T1", "title": "evals/gate.py e regras de reprovação", "status": "done", "tdd": "red-green", "commit": "b99fa68", "notes": "Entregue na F2." },
         { "id": "T2", "title": ".github/workflows/gate.yml", "status": "done", "tdd": "chore", "commit": "606459c", "notes": "Entregue na F2." },
