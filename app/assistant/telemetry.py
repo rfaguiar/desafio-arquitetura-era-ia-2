@@ -24,7 +24,8 @@ tracer = trace.get_tracer("assistant")
 def set_content(span, key: str, value) -> None:
     """Grava conteúdo (pergunta, mensagens, resposta) só quando o ambiente permite.
 
+    value pode ser uma função, chamada só nesse caso (evita serializar o prompt em production).
     Mesmo em development o Collector redige CPF e salário antes do Jaeger.
     """
     if config.CAPTURE_CONTENT:
-        span.set_attribute(key, value)
+        span.set_attribute(key, value() if callable(value) else value)

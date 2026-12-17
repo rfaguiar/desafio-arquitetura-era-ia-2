@@ -43,11 +43,13 @@ Opção 3. Cada camada cobre a falha da outra:
 - **Redação no Collector.** O `otel/collector.yaml` fica entre a aplicação e o Jaeger. O
   processor `transform/redact-pii` aplica OTTL `replace_all_patterns` aos atributos de span e
   de evento:
-  - o CPF (`ddd.ddd.ddd-dd`) vira `***.***.***-**`;
+  - o CPF, com ou sem pontuação, vira `***.***.***-**`;
   - um valor monetário até 40 caracteres depois de "salário" vira `[REDACTED]`.
 
   É a barreira que vale também para o development e para o conteúdo que alguém capturar por
-  engano no futuro. A aplicação não tem outro caminho até o Jaeger.
+  engano no futuro. A aplicação não tem outro caminho até o Jaeger. O processor usa
+  `error_mode: propagate`: se uma instrução falhar, o lote é descartado em vez de seguir sem
+  redação.
 
 Com a opção 2, o conteúdo pessoal sairia da aplicação para depois ser apagado, e a política
 ficaria dividida entre dois lugares. A opção 1 não protege o development, onde as mensagens
@@ -80,8 +82,9 @@ O span de chat segue as GenAI semconv:
   healthcheck: um erro de configuração derruba o container, e o motivo fica em
   `docker compose logs otel-collector`.
 - **Risco residual:**
-  - a redação é por padrão. Um valor de salário escrito sem a palavra "salário" por perto, ou um
-    CPF sem pontuação, passa pelo Collector;
+  - a redação é por padrão. Um valor de salário escrito sem a palavra "salário" por perto passa
+    pelo Collector. Redigir todo valor em reais apagaria também os valores dos benefícios, que o
+    development precisa ver;
   - a minimização e a captura desligada em production reduzem essa exposição;
   - a suíte procura os quatro salários e o CPF formatado em todos os traces.
 - **A vigiar:** o Jaeger guarda os traces em memória. O que foi capturado em development continua

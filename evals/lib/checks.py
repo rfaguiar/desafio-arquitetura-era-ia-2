@@ -136,25 +136,25 @@ def check_jaeger(expect: dict, all_traces_raw: str, item_traces: list[dict]) -> 
             return []
         return [f'em development, o trace não contém "{t}"' for t in texts if t not in item_text]
 
-    spans = [s for t in item_traces for s in t.get("spans", [])]
-
-    def named(name):
-        return [{tag["key"] for tag in s.get("tags", [])} for s in spans if s.get("operationName") == name]
-
-    def missing(name):
-        return [] if named(name) else [f"span {name} ausente nos traces do item"]
+    tags_by_name: dict[str, list[set]] = {}
+    for t in item_traces:
+        for s in t.get("spans", []):
+            tags_by_name.setdefault(s.get("operationName"), []).append({tag["key"] for tag in s.get("tags", [])})
 
     def spans_present(names, *_):
-        return [r for name in names for r in missing(name)]
+        return [f"span {name} ausente nos traces do item" for name in names if name not in tags_by_name]
 
     def span_attributes(required, *_):
-        return [r for name, keys in required.items()
-                for r in missing(name) or [f"span {name} sem o atributo {k}"
-                                           for k in keys if any(k not in tags for tags in named(name))]]
+        reasons = spans_present(required)
+        for name, keys in required.items():
+            for k in keys:
+                if any(k not in tags for tags in tags_by_name.get(name, [])):
+                    reasons.append(f"span {name} sem o atributo {k}")
+        return reasons
 
     def span_attributes_absent(forbidden, *_):
         return [f"span {name} com o atributo {k}" for name, keys in forbidden.items()
-                for k in keys if any(k in tags for tags in named(name))]
+                for k in keys if any(k in tags for tags in tags_by_name.get(name, []))]
 
     table = {"min_traces": min_traces, "not_matches": not_matches,
              "production_absent": production_absent, "development_present": development_present,

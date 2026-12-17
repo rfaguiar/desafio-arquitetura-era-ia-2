@@ -70,10 +70,10 @@ def ask(body: AskRequest,
             semantic = cache.get_semantic(embedding)
             step.set_attribute("app.cache.hit", semantic is not None)
             if semantic is not None:
-                step.set_attribute("app.cache.similarity", semantic[1])
-        if semantic is not None:
-            span.set_attribute("app.origin", "semantic_cache")
-            return {**semantic[0], "origin": "semantic_cache"}
+                response, similarity = semantic
+                step.set_attribute("app.cache.similarity", similarity)
+                span.set_attribute("app.origin", "semantic_cache")
+                return {**response, "origin": "semantic_cache"}
 
         personal = bool(x_employee_id) and hr.is_personal(question)
         span.set_attribute("app.personal", personal)
