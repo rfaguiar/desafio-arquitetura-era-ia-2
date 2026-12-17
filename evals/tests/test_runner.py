@@ -143,6 +143,23 @@ class JaegerStep(unittest.TestCase):
         self.assertEqual(result["status"], "FAIL")
         self.assertEqual(result["reasons"], [r"1 ocorrência(s) de /\d{3}\.\d{3}\.\d{3}-\d{2}/ nos traces"])
 
+    def test_negative_checks_wait_for_the_root_span(self):
+        child = {"operationName": "chat", "references": [{"refType": "CHILD_OF"}],
+                 "tags": [{"key": "gen_ai.input.messages", "value": "CPF: 418.273.905-61"}]}
+        root = {"operationName": "ask", "references": [], "tags": []}
+        full = {"processes": {}, "spans": [child, root]}
+        # primeira leitura: o filho chegou, a raiz ainda não; a segunda traz o trace completo
+        reads = iter([("", [{"processes": {}, "spans": [child]}]), ("", [full])])
+
+        class Arriving(FakeServices):
+            def traces(self, start_us=None):
+                return next(reads) if start_us is not None else ('"CPF: 418.273.905-61"', [full])
+
+        item = {"id": "i", "kind": "incident", "incident": "INC-06",
+                "steps": [ask_step("tok-ana", "Q?"), {"jaeger": {"span_attributes_absent": {"chat": ["gen_ai.input.messages"]}}}]}
+        result = run_item(item, Arriving(), sleep=lambda _: None, wait_seconds=60)
+        self.assertEqual(result["reasons"], ["span chat com o atributo gen_ai.input.messages"])
+
     def test_missing_traces_fail_after_the_wait(self):
         item = {"id": "i", "kind": "incident", "incident": "INC-06",
                 "steps": [ask_step("tok-ana", "Q?"), {"jaeger": {"production_absent": ["Q?"]}}]}

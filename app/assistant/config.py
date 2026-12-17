@@ -2,6 +2,14 @@ import os
 
 APP_ENV = os.environ.get("APP_ENV", "production")
 
+
+def capture_content(app_env: str) -> bool:
+    """Único ponto que decide se pergunta, prompt e resposta vão para os traces."""
+    return app_env == "development"
+
+
+CAPTURE_CONTENT = capture_content(APP_ENV)
+
 PROVIDER_BASE_URL = os.environ.get("PROVIDER_BASE_URL", "http://provider-fake:8090/openai/v1")
 PROVIDER_API_KEY = os.environ.get("FAKE_OPENAI_KEY", "")
 CHAT_MODEL = os.environ.get("CHAT_MODEL", "gpt-fake-large")

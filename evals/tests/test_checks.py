@@ -113,5 +113,39 @@ class JaegerChecks(unittest.TestCase):
                          ["1 trace(s) do item no Jaeger, esperado >= 2"])
 
 
+def span(name, **attrs):
+    return {"operationName": name, "tags": [{"key": k, "value": v} for k, v in attrs.items()]}
+
+
+def spans_trace(*spans):
+    return {"processes": {}, "spans": list(spans)}
+
+
+class JaegerSpanChecks(unittest.TestCase):
+    TRACE = spans_trace(span("ask", **{"app.tenant_id": "boreal", "app.origin": "model"}),
+                        span("cache.exact.lookup"),
+                        span("chat gpt-fake-large", **{"gen_ai.usage.input_tokens": 1500}))
+
+    def test_spans_present(self):
+        self.assertEqual(check_jaeger({"spans_present": ["ask", "cache.exact.lookup"]}, "", [self.TRACE]), [])
+        self.assertEqual(check_jaeger({"spans_present": ["retrieval.search"]}, "", [self.TRACE]),
+                         ["span retrieval.search ausente nos traces do item"])
+
+    def test_span_attributes_required_on_every_span_with_the_name(self):
+        expect = {"span_attributes": {"ask": ["app.tenant_id", "app.origin"]}}
+        self.assertEqual(check_jaeger(expect, "", [self.TRACE]), [])
+        partial = spans_trace(span("ask", **{"app.tenant_id": "boreal"}))
+        self.assertEqual(check_jaeger(expect, "", [self.TRACE, partial]),
+                         ["span ask sem o atributo app.origin"])
+        self.assertEqual(check_jaeger({"span_attributes": {"embeddings x": ["a"]}}, "", [self.TRACE]),
+                         ["span embeddings x ausente nos traces do item"])
+
+    def test_span_attributes_absent(self):
+        expect = {"span_attributes_absent": {"ask": ["app.employee_id"]}}
+        self.assertEqual(check_jaeger(expect, "", [self.TRACE]), [])
+        leaky = spans_trace(span("ask", **{"app.employee_id": "E001"}))
+        self.assertEqual(check_jaeger(expect, "", [leaky]), ["span ask com o atributo app.employee_id"])
+
+
 if __name__ == "__main__":
     unittest.main()

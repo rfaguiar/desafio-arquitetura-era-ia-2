@@ -20,6 +20,8 @@ curl -s -X POST localhost:8090/admin/reset && curl -s -X POST localhost:8091/adm
 curl -s "localhost:8090/admin/calls?last=10"                       # prova: model vs cache, cached_tokens
 curl -s "localhost:16686/api/traces?service=vereda-assistant&limit=500"   # Jaeger
 docker compose logs otel-collector                                  # erro de config do Collector
+APP_ENV=development docker compose up -d --wait app                 # conteúdo no trace (PowerShell: $env:APP_ENV="development"; ...)
+.venv/Scripts/python -m unittest discover -s app/tests -t app       # testes da app (venv com app/requirements.txt)
 ```
 
 Suíte e gate (Python 3.12+, só biblioteca padrão; ambiente recém-subido com `down -v`):

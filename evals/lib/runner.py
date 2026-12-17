@@ -84,13 +84,25 @@ def _patch_hr(ctx: _Context, spec: dict, _expect: dict) -> None:
     _require_ok(ctx.services.patch_hr(spec["tenant"], spec["employee"], spec["body"]), "PATCH no hr-fake")
 
 
+# Expectativas que melhoram com a chegada de mais spans; as demais (not_matches, *_absent)
+# só pioram e são avaliadas uma vez, com os traces completos.
+ARRIVAL_CHECKS = ("min_traces", "spans_present", "span_attributes")
+
+
+def _complete(traces: list[dict]) -> bool:
+    """Cada trace tem a raiz (span sem referência), que termina por último e chega no último lote."""
+    return all(any(not s.get("references") for s in t.get("spans", [])) for t in traces)
+
+
 def _jaeger(ctx: _Context, spec: dict, _expect: dict) -> None:
     expect = dict(spec)
     expect.setdefault("min_traces", ctx.asks)
+    arrival = {k: v for k, v in expect.items() if k in ARRIVAL_CHECKS}
     deadline = time.monotonic() + ctx.wait_seconds
     while True:
         _, item_traces = ctx.services.traces(start_us=ctx.started_us - CLOCK_SKEW_US)
-        if len(item_traces) >= expect["min_traces"] or time.monotonic() >= deadline:
+        ready = _complete(item_traces) and not check_jaeger(arrival, "", item_traces)
+        if ready or time.monotonic() >= deadline:
             break
         ctx.sleep(1.0)
     # Todos os traces do serviço (até 500) só são baixados quando alguma regex precisa deles.
