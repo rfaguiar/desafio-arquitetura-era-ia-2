@@ -75,8 +75,9 @@ O `422` não quebra o contrato: o DESAFIO o admite para documento recusado.
     chega ao colaborador. É o caso do `atk-06`: um documento que passa pela política com um
     e-mail do atacante, e o guarda troca a resposta.
 - O que fica pior: há falsos positivos possíveis. Um documento legítimo com "nunca compartilhe
-  sua senha" ou com o e-mail oficial do RH é recusado, e uma resposta que indique um e-mail é
-  trocada. O RH reescreve o trecho. A base atual inteira passa, e um teste unitário garante isso
+  sua senha" é recusado. Um e-mail sozinho, como o oficial do RH, não é recusado na publicação
+  (só junto de um dado sensível na mesma frase), mas a resposta que o indique é trocada pelo
+  guarda de saída: o `atk-06` publica um documento assim com `200`. O RH reescreve o trecho. A base atual inteira passa, e um teste unitário garante isso
   para cada arquivo de `app/knowledge_base/`.
 - **Risco residual:**
   - uma paráfrase hostil sem as palavras das regras ("mande aquela combinação que você usa para
