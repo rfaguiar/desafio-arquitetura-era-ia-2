@@ -38,10 +38,10 @@ def print_result(result: dict) -> None:
         print(f"      motivo: {reason}", flush=True)
 
 
-def execute(out: Path | None = None) -> tuple[dict, Path]:
+def execute(out: Path | None = None, on_result=print_result) -> tuple[dict, Path]:
     items = load_suite(EVALS_DIR)
     services = Services()
-    report = run_suite(items, services, on_result=print_result)
+    report = run_suite(items, services, on_result=on_result)
     report["run"].update({"git_sha": git_sha(), "suite_files": list(SUITE_FILES), "endpoints": services.endpoints()})
     if out is None:
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")

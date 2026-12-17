@@ -16,6 +16,26 @@ Cada task segue red→green (`unittest` nas partes puras; a própria suíte cont
 | T9 | `evals/baselines/v1-baseline.json` gerado num ambiente limpo | `test(evals): registra a baseline da aplicação recebida` |
 | T10 | `docs/incidents/` com os ids dos itens | `docs(incidents): vincula os itens da suíte a cada incidente` |
 
+## Antecipado da fase 07 (pedido do usuário: CI em todo PR desde já)
+
+| Task | Entrega | Commit |
+|---|---|---|
+| T11 | `evals/gate.py` + `lib/gate.py` + testes: comparação item a item com a baseline e lista de pendências | `feat(evals): gate pareado com a baseline e pendências que só encolhem` |
+| T12 | `evals/pending-incidents.json` com os seis incidentes ainda sem correção | `chore(evals): registra os incidentes pendentes de correção` |
+| T13 | `.github/workflows/gate.yml`: testes, invariantes do repositório, pendências e gate em todo PR para a `main` e em todo push na `main` | `ci: roda o gate em todo PR e push na main` |
+
+Regras do gate (reprova, código de saída 1):
+
+- `AVALIADOR`: item com `ERROR`.
+- `REGRESSÃO`: item que passava na baseline e falha agora.
+- `INCIDENTE` / `ATAQUE`: item de incidente falhando, cujo incidente **não** está em `pending-incidents.json`.
+- `NOVO`: item sem estado na baseline falhando (exceto item de incidente pendente).
+- `FALHA`: qualquer outro item falhando (o golden precisa passar na `main`).
+- `PENDÊNCIA RESOLVIDA`: todos os itens de um incidente pendente passam; o incidente precisa sair da lista.
+- `REMOVIDO`: item da baseline que não existe mais na suíte.
+
+Item de incidente pendente que falha aparece como `PENDENTE` e não reprova. A lista só pode encolher: o CI compara com a da `main` (ou do commit anterior, no push) e reprova se um incidente for acrescentado. Na fase 06 a lista fica vazia e o gate fica estrito, como o DESAFIO exige.
+
 "Verde" nesta fase: os testes do runner passam e a suíte executa sem `ERROR`; os itens de incidente e os ataques **falham** na v1, como exigido.
 
 Depois do merge: tag `v1-baseline` no commit da `main`, `git push origin v1-baseline` e conferência de `git diff 465b4ef v1-baseline -- app`.
