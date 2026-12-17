@@ -1,7 +1,7 @@
 {
   "$schema": "./status.schema.json",
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-17T15:30:00Z",
+  "updated_at": "2026-12-17T13:56:49Z",
   "project": {
     "name": "Vereda RH: do incidente à arquitetura confiável",
     "repository": "rfaguiar/desafio-arquitetura-era-ia-2",
@@ -17,8 +17,8 @@
     }
   },
   "summary": {
-    "current_phase": null,
-    "next_phase": "F8",
+    "current_phase": "F8",
+    "next_phase": "F9",
     "phases_total": 10,
     "phases_done": 8,
     "progress_percent": 80,
@@ -36,9 +36,9 @@
     "fixed_incidents": ["INC-01", "INC-02", "INC-03", "INC-04", "INC-05", "INC-06"],
     "last_gate": {
       "result": "APROVADO",
-      "ref": "main@4640b5c",
-      "ci_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50065743368",
-      "checked_at": "2026-12-17T14:50:00Z"
+      "ref": "main@9c806d9",
+      "ci_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50068108634",
+      "checked_at": "2026-12-17T13:51:18Z"
     }
   },
   "requirements": [
@@ -389,7 +389,7 @@
       "goal": "Três rounds do gate (main, app da v1, app parada), PR demo que reprova e nunca é integrado, ADR 0006.",
       "plan_section": "docs/desafio-plan.md › Fase 7",
       "requirements": ["REQ-7", "REQ-8"], "incidents": [], "depends_on": ["F6"],
-      "started_at": "2026-12-17T15:00:00Z", "completed_at": "2026-12-17T15:30:00Z",
+      "started_at": "2026-12-17T13:41:05Z", "completed_at": "2026-12-17T13:49:42Z",
       "spec": {
         "spec": "docs/specs/07-gate-ci/spec.md",
         "plan": "docs/specs/07-gate-ci/plan.md",
@@ -410,13 +410,13 @@
         { "id": "T3", "title": "três rounds locais documentados", "status": "done", "tdd": "chore", "commit": "94e56a6" },
         { "id": "T4", "title": "branch demo/reverte-inc01 com PR reprovado (nunca integrado)", "status": "done", "tdd": "chore", "commit": "f5464d4", "notes": "Commit na branch demo/reverte-inc01, PR #9 aberto e nunca integrado." },
         { "id": "T5", "title": "ADR 0006 (regras do gate e pendências)", "status": "done", "tdd": "docs", "commit": "5a38593" },
-        { "id": "T6", "title": "status.json da fase", "status": "done", "tdd": "docs", "commit": null, "notes": "Commit desta atualização." }
+        { "id": "T6", "title": "status.json da fase", "status": "done", "tdd": "docs", "commit": "e858ebd" }
       ],
       "deliverables": ["evals/gate.py", ".github/workflows/gate.yml", "docs/specs/07-gate-ci/rounds.md"],
       "adrs": ["docs/adr/0006-gate-pareado-com-a-baseline-e-lista-de-pendencias.md"],
       "suite_items_added": [],
-      "pull_request": { "number": 10, "url": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/pull/10", "state": "open" },
-      "ci": { "pr_run": null, "main_run": null, "result": "not_run" },
+      "pull_request": { "number": 10, "url": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/pull/10", "state": "merged", "merged_at": "2026-12-17T13:49:42Z", "merge_commit": "9c806d9" },
+      "ci": { "pr_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50067699037", "main_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50068108634", "result": "success" },
       "evidence": [
         "Round 1 (main): gate APROVADO, 34 PASS",
         "Round 2 (app da v1-baseline): gate REPROVADO (INCIDENTE: 11, ATAQUE: 6, NOVO: 2)",
@@ -428,17 +428,31 @@
     },
     {
       "id": "F8", "name": "Decisões e documentação final", "branch": "feature/decisoes-docs",
-      "status": "not_started", "stage": "specify",
+      "status": "in_progress", "stage": "implement",
       "goal": "Threat model, revisão dos ADRs, README com todas as seções e os 2 links do CI, app/CHANGELOG.md.",
       "plan_section": "docs/desafio-plan.md › Fase 8",
-      "requirements": ["REQ-3", "REQ-8"], "incidents": [], "depends_on": ["F7"],
-      "started_at": null, "completed_at": null,
-      "spec": null,
+      "requirements": ["REQ-3", "REQ-6", "REQ-7", "REQ-8"], "incidents": [], "depends_on": ["F7"],
+      "started_at": "2026-12-17T13:56:49Z", "completed_at": null,
+      "spec": {
+        "spec": "docs/specs/08-decisoes-docs/spec.md",
+        "plan": "docs/specs/08-decisoes-docs/plan.md",
+        "tasks": "docs/specs/08-decisoes-docs/tasks.md",
+        "acceptance_criteria": [
+          { "id": "R-1", "description": "Threat model com fronteiras, tabela LLM01/02/04/08 e riscos residuais", "status": "not_started" },
+          { "id": "R-2", "description": "ADRs e docs/incidents conferidos contra o código", "status": "not_started" },
+          { "id": "R-3", "description": "README com as seis seções do Entregável", "status": "not_started" },
+          { "id": "R-4", "description": "Como rodar em production e development, suíte e gate (bash e PowerShell)", "status": "not_started" },
+          { "id": "R-5", "description": "Regras do gate, formato do relatório e os dois links de run", "status": "not_started" },
+          { "id": "R-6", "description": "app/CHANGELOG.md com uma entrada por correção", "status": "not_started" }
+        ]
+      },
       "tasks": [
+        { "id": "T0", "title": "spec, plan e tasks; F7 integrada no status", "status": "done", "tdd": "docs", "commit": null, "notes": "Commit desta atualização." },
         { "id": "T1", "title": "docs/threat-model.md (LLM01/02/04/08)", "status": "not_started", "tdd": "docs", "commit": null },
         { "id": "T2", "title": "revisão dos ADRs 0001-0006 e docs/incidents/", "status": "not_started", "tdd": "docs", "commit": null },
         { "id": "T3", "title": "README final", "status": "not_started", "tdd": "docs", "commit": null },
-        { "id": "T4", "title": "app/CHANGELOG.md", "status": "not_started", "tdd": "docs", "commit": null }
+        { "id": "T4", "title": "app/CHANGELOG.md", "status": "not_started", "tdd": "docs", "commit": null },
+        { "id": "T5", "title": "status.json da fase", "status": "not_started", "tdd": "docs", "commit": null }
       ],
       "deliverables": [], "adrs": [], "suite_items_added": [],
       "pull_request": null,
