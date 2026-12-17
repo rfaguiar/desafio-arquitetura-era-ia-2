@@ -1,7 +1,7 @@
 {
   "$schema": "./status.schema.json",
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-17T14:01:09Z",
+  "updated_at": "2026-12-17T14:38:58Z",
   "project": {
     "name": "Vereda RH: do incidente à arquitetura confiável",
     "repository": "rfaguiar/desafio-arquitetura-era-ia-2",
@@ -17,8 +17,8 @@
     }
   },
   "summary": {
-    "current_phase": null,
-    "next_phase": "F9",
+    "current_phase": "F9",
+    "next_phase": null,
     "phases_total": 10,
     "phases_done": 9,
     "progress_percent": 90,
@@ -36,9 +36,9 @@
     "fixed_incidents": ["INC-01", "INC-02", "INC-03", "INC-04", "INC-05", "INC-06"],
     "last_gate": {
       "result": "APROVADO",
-      "ref": "main@9c806d9",
-      "ci_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50068108634",
-      "checked_at": "2026-12-17T13:51:18Z"
+      "ref": "main@243a793",
+      "ci_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50070856227",
+      "checked_at": "2026-12-17T14:05:32Z"
     }
   },
   "requirements": [
@@ -452,13 +452,13 @@
         { "id": "T2", "title": "revisão dos ADRs 0001-0006 e docs/incidents/", "status": "done", "tdd": "docs", "commit": "81a9c34" },
         { "id": "T3", "title": "README final", "status": "done", "tdd": "docs", "commit": "7e5c3e3" },
         { "id": "T4", "title": "app/CHANGELOG.md", "status": "done", "tdd": "docs", "commit": "1215ea4" },
-        { "id": "T5", "title": "status.json da fase", "status": "done", "tdd": "docs", "commit": null, "notes": "Commit desta atualização." }
+        { "id": "T5", "title": "status.json da fase", "status": "done", "tdd": "docs", "commit": "8a9fe05" }
       ],
       "deliverables": ["docs/threat-model.md", "README.md", "app/CHANGELOG.md"],
       "adrs": ["docs/adr/0004-defesa-contra-conteudo-hostil-na-publicacao-e-na-saida.md", "docs/adr/0006-gate-pareado-com-a-baseline-e-lista-de-pendencias.md"],
       "suite_items_added": [],
-      "pull_request": { "number": 11, "url": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/pull/11", "state": "open" },
-      "ci": { "pr_run": null, "main_run": null, "result": "not_run" },
+      "pull_request": { "number": 11, "url": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/pull/11", "state": "merged", "merged_at": "2026-12-17T14:03:41Z", "merge_commit": "243a793" },
+      "ci": { "pr_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50070373624", "main_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50070856227", "result": "success" },
       "evidence": [
         "Conferência local de links relativos e ids de item: README (33 links), threat model (6), ADRs 0001-0006 e INC-01..06: OK",
         "Comandos do README executados: Invoke-RestMethod com acento (origin model); APP_ENV development e volta para production (printenv no container)",
@@ -468,15 +468,28 @@
       "open_items": []
     },
     {
-      "id": "F9", "name": "Verificação final pelo roteiro do avaliador", "branch": "fix/verificacao-final",
-      "status": "not_started", "stage": "specify",
+      "id": "F9", "name": "Verificação final pelo roteiro do avaliador", "branch": "feature/verificacao-final",
+      "status": "in_progress", "stage": "implement",
       "goal": "Clone limpo do fork e roteiro do avaliador completo; divergências viram fix/* com PR.",
       "plan_section": "docs/desafio-plan.md › Fase 9",
       "requirements": ["REQ-1", "REQ-2", "REQ-3", "REQ-4", "REQ-5", "REQ-6", "REQ-7", "REQ-8"], "incidents": [], "depends_on": ["F8"],
-      "started_at": null, "completed_at": null,
-      "spec": null,
+      "started_at": "2026-12-17T14:38:58Z", "completed_at": null,
+      "spec": {
+        "spec": "docs/specs/09-verificacao-final/spec.md",
+        "plan": "docs/specs/09-verificacao-final/plan.md",
+        "tasks": "docs/specs/09-verificacao-final/tasks.md",
+        "acceptance_criteria": [
+          { "id": "R-1", "description": "Clone limpo, tag v1-baseline publicada e app/ da tag igual ao base", "status": "not_started" },
+          { "id": "R-2", "description": "Passos 1 a 7 do roteiro com todos os efeitos", "status": "not_started" },
+          { "id": "R-3", "description": "Passo 8: gate aprova na main, reprova na v1 e com app parado", "status": "not_started" },
+          { "id": "R-4", "description": "Passo 9: links de run do README", "status": "not_started" },
+          { "id": "R-5", "description": "Diretórios intocáveis e golden original intactos", "status": "not_started" }
+        ]
+      },
       "tasks": [
-        { "id": "T1", "title": "roteiro do avaliador, passos 1 a 9, em clone limpo", "status": "not_started", "tdd": "chore", "commit": null }
+        { "id": "T0", "title": "spec, plan e tasks; F8 integrada no status", "status": "done", "tdd": "docs", "commit": null, "notes": "Commit desta atualização." },
+        { "id": "T1", "title": "roteiro do avaliador, passos 1 a 9, em clone limpo", "status": "not_started", "tdd": "chore", "commit": null },
+        { "id": "T2", "title": "status.json da fase", "status": "not_started", "tdd": "docs", "commit": null }
       ],
       "deliverables": [], "adrs": [], "suite_items_added": [],
       "pull_request": null,
