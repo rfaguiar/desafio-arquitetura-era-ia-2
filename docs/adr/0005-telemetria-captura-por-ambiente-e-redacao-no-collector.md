@@ -105,4 +105,6 @@ python evals/gate.py   # inc06-*, obs-spans-por-etapa e obs-genai-atributos: PAS
 Em development (`APP_ENV=development docker compose up -d --wait app`, ou no PowerShell
 `$env:APP_ENV="development"; docker compose up -d --wait app`), o span `chat gpt-fake-large`
 traz `gen_ai.input.messages` com `Data e hora atual`, além de `CPF: ***.***.***-**` e
-`Salário: [REDACTED]`. A suíte passou nos dois ambientes.
+`Salário: [REDACTED]`. A suíte passou nos dois ambientes. Desde a fase 10, o CI confere isso a
+cada execução: depois do gate, sobe a aplicação em development e roda com `--strict` os itens
+`inc06-sem-pii-no-jaeger`, `inc06-sem-conteudo-em-producao` e `obs-spans-pergunta-pessoal`.

@@ -75,6 +75,16 @@ jobs:
         run: |
           python evals/gate.py --out evals/reports/gate-report.json
 
+      # Em production o item inc06-sem-conteudo-em-producao só confere a ausência de conteúdo. Aqui a
+      # aplicação sobe em development, como o README descreve, e os itens do INC-06 precisam passar:
+      # mensagens enviadas ao modelo, com data e hora, no trace, e nenhum CPF ou salário no Jaeger.
+      - name: "Development: conteúdo no trace e PII redigida (INC-06)"
+        run: |
+          APP_ENV=development docker compose up -d --wait app
+          test "$(docker compose exec -T app printenv APP_ENV)" = development
+          python evals/run.py --strict --out evals/reports/development-report.json \
+            --only inc06-sem-pii-no-jaeger,inc06-sem-conteudo-em-producao,obs-spans-pergunta-pessoal
+
       - name: Relatório da suíte
         if: always()
         uses: actions/upload-artifact@v4

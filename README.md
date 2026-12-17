@@ -94,6 +94,8 @@ antes. O gate não sobe nem reinicia serviço.
 docker compose down -v && docker compose up -d --build --wait
 python evals/gate.py               # o gate: saída 0 = APROVADO
 python evals/run.py                # só a suíte: relatório em evals/reports/run-<timestamp>.json
+# só alguns itens, com saída 1 se algum não passar (o CI usa assim em development):
+python evals/run.py --strict --only inc06-sem-pii-no-jaeger,inc06-sem-conteudo-em-producao
 ```
 
 ```powershell
@@ -216,8 +218,9 @@ o gate aprova na `main`, reprova com o `app/` da `v1-baseline` e reprova com o `
 request, de qualquer branch) tem dois jobs:
 - `checks`: os testes unitários e as invariantes do repositório. São elas: os diretórios intocáveis
   sem mudança, o golden só com acréscimos e a baseline igual à da tag;
-- `gate`: sobe o ambiente do zero, roda o gate, publica o relatório como artefato e derruba o
-  ambiente.
+- `gate`: sobe o ambiente do zero, roda o gate, sobe a aplicação em `development` e roda com
+  `--strict` os itens do INC-06 (mensagens com data e hora no trace, nenhum CPF ou salário no
+  Jaeger), publica os relatórios como artefato e derruba o ambiente.
 
 | Execução | Resultado |
 |---|---|
