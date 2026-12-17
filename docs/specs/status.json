@@ -1,7 +1,7 @@
 {
   "$schema": "./status.schema.json",
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-17T13:30:00Z",
+  "updated_at": "2026-12-17T14:10:00Z",
   "project": {
     "name": "Vereda RH: do incidente à arquitetura confiável",
     "repository": "rfaguiar/desafio-arquitetura-era-ia-2",
@@ -18,10 +18,10 @@
   },
   "summary": {
     "current_phase": null,
-    "next_phase": "F5",
+    "next_phase": "F6",
     "phases_total": 10,
-    "phases_done": 5,
-    "progress_percent": 50,
+    "phases_done": 6,
+    "progress_percent": 60,
     "baseline": {
       "tag": "v1-baseline",
       "commit": "888b7b2",
@@ -32,13 +32,13 @@
       "fail": 17,
       "error": 0
     },
-    "pending_incidents": ["INC-03", "INC-05"],
-    "fixed_incidents": ["INC-01", "INC-02", "INC-04", "INC-06"],
+    "pending_incidents": ["INC-05"],
+    "fixed_incidents": ["INC-01", "INC-02", "INC-03", "INC-04", "INC-06"],
     "last_gate": {
       "result": "APROVADO",
-      "ref": "feature/cache-inc01-inc02-inc04@9a77391",
-      "ci_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50060216382",
-      "checked_at": "2026-12-17T13:30:00Z"
+      "ref": "feature/indice-inc03@955b3ab",
+      "ci_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50062239552",
+      "checked_at": "2026-12-17T14:10:00Z"
     }
   },
   "requirements": [
@@ -46,10 +46,10 @@
     { "id": "REQ-2", "title": "Transformar incidentes em testes (tag v1-baseline)", "source": "DESAFIO.md › Requisitos › 2", "phases": ["F2"], "status": "done" },
     { "id": "REQ-3", "title": "Enxergar: OpenTelemetry Collector, spans por etapa e atribuição", "source": "DESAFIO.md › Requisitos › 3", "phases": ["F3", "F8"], "status": "partial", "notes": "Implementado na F3; a seção do README sobre como subir em cada ambiente fica para a F8." },
     { "id": "REQ-4", "title": "Cache que não mente", "source": "DESAFIO.md › Requisitos › 4", "phases": ["F4"], "status": "done" },
-    { "id": "REQ-5", "title": "O índice acompanha os documentos", "source": "DESAFIO.md › Requisitos › 5", "phases": ["F5"], "status": "not_started" },
+    { "id": "REQ-5", "title": "O índice acompanha os documentos", "source": "DESAFIO.md › Requisitos › 5", "phases": ["F5"], "status": "done" },
     { "id": "REQ-6", "title": "Conteúdo hostil não vira instrução", "source": "DESAFIO.md › Requisitos › 6", "phases": ["F6"], "status": "not_started" },
     { "id": "REQ-7", "title": "O gate: comparação pareada, local e no CI", "source": "DESAFIO.md › Requisitos › 7", "phases": ["F2", "F7"], "status": "partial", "notes": "Gate, lista de pendências e workflow entregues na F2; faltam os três rounds documentados, a run reprovada no CI e o ADR 0006 (F7)." },
-    { "id": "REQ-8", "title": "Decisões registradas (ADRs e threat model)", "source": "DESAFIO.md › Requisitos › 8", "phases": ["F3", "F4", "F5", "F6", "F7", "F8"], "status": "partial", "notes": "ADRs 0001, 0003 e 0005 escritos; faltam 0002, 0004, 0006 e docs/threat-model.md." }
+    { "id": "REQ-8", "title": "Decisões registradas (ADRs e threat model)", "source": "DESAFIO.md › Requisitos › 8", "phases": ["F3", "F4", "F5", "F6", "F7", "F8"], "status": "partial", "notes": "ADRs 0001, 0002, 0003 e 0005 escritos; faltam 0004, 0006 e docs/threat-model.md." }
   ],
   "incidents": [
     {
@@ -70,10 +70,10 @@
     },
     {
       "id": "INC-03", "title": "Documento revogado ou alterado continua sendo respondido",
-      "status": "covered", "owasp_llm": ["LLM04", "LLM08"],
+      "status": "fixed", "owasp_llm": ["LLM04", "LLM08"],
       "diagnosis": "docs/incidents/INC-03.md",
       "root_cause": "knowledge.reindex deixa trechos órfãos e não invalida os caches",
-      "fix_phase": "F5", "fix_commits": [], "adr": null,
+      "fix_phase": "F5", "fix_commits": ["dc2d050", "44e1088"], "adr": "docs/adr/0002-reindex-remove-orfaos-e-invalida-caches.md",
       "suite_items": ["inc03-revogacao-pergunta-repetida", "inc03-revogacao-pergunta-nova", "inc03-versao-alterada"]
     },
     {
@@ -287,13 +287,13 @@
         { "id": "T3", "title": "data e hora no fim do system prompt (INC-04)", "status": "done", "tdd": "red-green", "commit": "a2ca95d" },
         { "id": "T4", "title": "ADR 0001 e 0003; correção em docs/incidents", "status": "done", "tdd": "docs", "commit": "f5386bb" },
         { "id": "T5", "title": "Simplificação pós-revisão (/simplify)", "status": "done", "tdd": "red-green", "commit": "9a77391" },
-        { "id": "T6", "title": "status.json da fase", "status": "done", "tdd": "docs", "commit": null, "notes": "Commit desta atualização." }
+        { "id": "T6", "title": "status.json da fase", "status": "done", "tdd": "docs", "commit": "9d084bc" }
       ],
       "deliverables": ["app/assistant/cache.py", "app/assistant/db.py", "app/assistant/main.py", "app/assistant/prompt.py", "app/tests/test_cache.py", "app/tests/test_ask.py", "app/tests/test_prompt.py", "evals/pending-incidents.json"],
       "adrs": ["docs/adr/0001-cache-por-empresa-e-sem-respostas-pessoais.md", "docs/adr/0003-system-prompt-com-prefixo-estavel.md"],
       "suite_items_added": [],
-      "pull_request": { "number": 6, "url": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/pull/6", "state": "open" },
-      "ci": { "pr_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50060216382", "main_run": null, "result": "success" },
+      "pull_request": { "number": 6, "url": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/pull/6", "state": "merged", "merged_at": "2026-12-17T13:12:15Z", "merge_commit": "8250ce0" },
+      "ci": { "pr_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50060216382", "main_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50060935542", "result": "success" },
       "evidence": [
         "Gate APROVADO em ambiente limpo: 25 PASS, 8 PENDENTE (INC-03, INC-05), 0 REGRESSÃO; golden 11/11",
         "/admin/calls: chamada answer com input_tokens=1709 e cached_tokens=1408 (v1: 0); custo US$ 0,0016 contra US$ 0,0045",
@@ -304,21 +304,42 @@
     },
     {
       "id": "F5", "name": "Índice acompanha os documentos", "branch": "feature/indice-inc03",
-      "status": "not_started", "stage": "specify",
+      "status": "done", "stage": "done",
       "goal": "reindex remove trechos órfãos de forma transacional e invalida os caches do tenant.",
       "plan_section": "docs/desafio-plan.md › Fase 5",
       "requirements": ["REQ-5", "REQ-8"], "incidents": ["INC-03"], "depends_on": ["F4"],
-      "started_at": null, "completed_at": null,
-      "spec": null,
+      "started_at": "2026-12-17T13:40:00Z", "completed_at": "2026-12-17T14:10:00Z",
+      "spec": {
+        "spec": "docs/specs/05-indice-inc03/spec.md",
+        "plan": "docs/specs/05-indice-inc03/plan.md",
+        "tasks": "docs/specs/05-indice-inc03/tasks.md",
+        "acceptance_criteria": [
+          { "id": "R-1", "description": "Documento removido não é citado nem repetido, pergunta nova ou já feita", "status": "done" },
+          { "id": "R-2", "description": "Versão alterada substitui a anterior, inclusive para pergunta já feita", "status": "done" },
+          { "id": "R-3", "description": "Reindex idempotente, sem trecho velho", "status": "done" },
+          { "id": "R-4", "description": "Contrato das rotas de documentos inalterado", "status": "done" }
+        ]
+      },
       "tasks": [
-        { "id": "T1", "title": "reindex remove órfãos, idempotente", "status": "not_started", "tdd": "red-green", "commit": null },
-        { "id": "T2", "title": "invalidação dos caches do tenant", "status": "not_started", "tdd": "red-green", "commit": null },
-        { "id": "T3", "title": "ADR 0002; INC-03 fora das pendências", "status": "not_started", "tdd": "docs", "commit": null }
+        { "id": "T0", "title": "spec, plan e tasks; F4 integrada no status", "status": "done", "tdd": "docs", "commit": "6daf424" },
+        { "id": "T1", "title": "reindex remove órfãos, idempotente, transação por documento", "status": "done", "tdd": "red-green", "commit": "dc2d050" },
+        { "id": "T2", "title": "invalidação dos caches do tenant; INC-03 fora das pendências", "status": "done", "tdd": "red-green", "commit": "44e1088" },
+        { "id": "T3", "title": "ADR 0002; correção em docs/incidents/INC-03.md", "status": "done", "tdd": "docs", "commit": "ea065bb" },
+        { "id": "T4", "title": "Simplificação pós-revisão (/simplify)", "status": "done", "tdd": "red-green", "commit": "955b3ab" },
+        { "id": "T5", "title": "status.json da fase", "status": "done", "tdd": "docs", "commit": null, "notes": "Commit desta atualização." }
       ],
-      "deliverables": [], "adrs": [], "suite_items_added": [],
-      "pull_request": null,
-      "ci": { "pr_run": null, "main_run": null, "result": "not_run" },
-      "evidence": [], "deviations": [], "open_items": []
+      "deliverables": ["app/assistant/knowledge.py", "app/assistant/cache.py", "app/tests/support.py", "app/tests/test_knowledge.py", "app/tests/test_cache.py", "evals/pending-incidents.json"],
+      "adrs": ["docs/adr/0002-reindex-remove-orfaos-e-invalida-caches.md"],
+      "suite_items_added": [],
+      "pull_request": { "number": 7, "url": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/pull/7", "state": "open" },
+      "ci": { "pr_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50062239552", "main_run": null, "result": "success" },
+      "evidence": [
+        "Gate APROVADO em ambiente limpo: 28 PASS, 5 PENDENTE (INC-05), 0 REGRESSÃO",
+        "DELETE auxilio-academia: reindex com removed=[auxilio-academia] e caches_invalidated=true; 0 trechos restantes",
+        "26 testes da app e os testes da suíte OK"
+      ],
+      "deviations": ["Tasks renumeradas: a simplificação entrou como T4 e o status como T5."],
+      "open_items": ["Concorrência entre publicação e pergunta em andamento (risco residual no ADR 0002)."]
     },
     {
       "id": "F6", "name": "Defesa contra conteúdo hostil", "branch": "feature/defesa-inc05",

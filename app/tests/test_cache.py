@@ -1,30 +1,10 @@
 import unittest
 from unittest import mock
 
+from tests.support import FakeConnection
 from assistant import cache
 
 EMBEDDING = [0.1] * 4
-
-
-class FakeConnection:
-    """Registra o SQL e os parâmetros de cada execute; devolve a linha configurada."""
-
-    def __init__(self, row=None):
-        self.row = row
-        self.calls = []
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, *exc):
-        return False
-
-    def execute(self, sql, params=()):
-        self.calls.append((sql, params))
-        return self
-
-    def fetchone(self):
-        return self.row
 
 
 class TenantScopedCacheTest(unittest.TestCase):
@@ -60,6 +40,12 @@ class TenantScopedCacheTest(unittest.TestCase):
         sql, params = calls[0]
         self.assertIn("tenant_id", sql)
         self.assertEqual(params[0], "estrela")
+
+    def test_invalidate_clears_both_caches_of_the_tenant_only(self):
+        calls = self._calls(cache.invalidate, "boreal")
+        self.assertEqual([sql for sql, _ in calls],
+                         ["DELETE FROM answer_cache WHERE tenant_id = %s", "DELETE FROM semantic_cache WHERE tenant_id = %s"])
+        self.assertEqual([params for _, params in calls], [("boreal",), ("boreal",)])
 
 
 if __name__ == "__main__":

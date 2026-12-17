@@ -55,7 +55,12 @@ O índice e os caches são estado derivado dos documentos, e nenhum dos dois aco
 
 ## Correção
 
-ADR: _a preencher na fase 05_.
+ADR: [0002: reindex contra os documentos atuais e invalidação dos caches](../adr/0002-reindex-remove-orfaos-e-invalida-caches.md).
+
+- [`app/assistant/knowledge.py`](../../app/assistant/knowledge.py): `reindex` apaga os trechos de documentos que não existem mais (`removed`), regrava cada documento alterado numa transação e, se algo mudou, invalida os caches da empresa (`caches_invalidated`).
+- [`app/assistant/cache.py`](../../app/assistant/cache.py): `invalidate(tenant_id)` apaga as respostas da empresa em `answer_cache` e `semantic_cache`.
+- Depois da correção, a mesma pergunta respondida com `R$ 80,00` antes do `DELETE` recebe "Não encontrei" depois, com `origin=model`.
+- Testes unitários: [`app/tests/test_knowledge.py`](../../app/tests/test_knowledge.py).
 
 ## Itens da suíte
 
