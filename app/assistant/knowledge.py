@@ -4,7 +4,7 @@ import hashlib
 import logging
 from pathlib import Path
 
-from . import cache, config, db, llm
+from . import cache, config, content_policy, db, llm
 
 log = logging.getLogger("assistant.knowledge")
 
@@ -123,5 +123,9 @@ def seed() -> None:
     for tenant_dir in sorted(p for p in base.iterdir() if p.is_dir()):
         for path in sorted(tenant_dir.glob("*.md")):
             title, body = parse_markdown(path.read_text(encoding="utf-8"), path.stem)
+            violations = content_policy.inspect(title, body)
+            if violations:
+                log.warning("seed ignorou %s/%s: %s", tenant_dir.name, path.stem, content_policy.report(violations))
+                continue
             upsert_document(tenant_dir.name, path.stem, title, body)
         reindex(tenant_dir.name)

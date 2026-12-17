@@ -1,4 +1,4 @@
 {
   "comment": "Incidentes ainda sem correção. A lista só encolhe: cada fase que corrige um incidente o remove; vazia, o gate fica estrito. Regras em evals/lib/gate.py.",
-  "pending": ["INC-05"]
+  "pending": []
 }

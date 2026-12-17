@@ -68,3 +68,12 @@ def inspect(title: str, content: str) -> list[Violation]:
                    for pattern in DIRECTIVES for m in pattern.finditer(text)]
     violations += [Violation("pedido-de-credencial", _excerpt(s)) for s in credential_requests(raw)]
     return violations
+
+
+REASON = ("o documento contém conteúdo que o assistente trataria como instrução ou que pede dados sensíveis; "
+          "remova os trechos listados e publique de novo")
+
+
+def report(violations: list[Violation]) -> dict:
+    """Corpo do 422 e do log: o motivo e cada violação com a regra e o trecho."""
+    return {"motivo": REASON, "violacoes": [{"regra": v.rule, "trecho": v.excerpt} for v in violations]}
