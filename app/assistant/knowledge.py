@@ -84,12 +84,11 @@ def reindex(tenant_id: str) -> dict:
                                  (tenant_id,)).fetchall()
         indexed = {r[0]: r[1] for r in conn.execute(
             "SELECT DISTINCT doc_id, doc_hash FROM chunks WHERE tenant_id = %s", (tenant_id,)).fetchall()}
+        removed = sorted(set(indexed) - {d[0] for d in documents})
+        if removed:
+            conn.execute("DELETE FROM chunks WHERE tenant_id = %s AND doc_id = ANY(%s)", (tenant_id, removed))
 
-    summary = {"indexed": [], "unchanged": [], "removed": sorted(set(indexed) - {d[0] for d in documents})}
-    if summary["removed"]:
-        with db.connect() as conn:
-            conn.execute("DELETE FROM chunks WHERE tenant_id = %s AND doc_id = ANY(%s)",
-                         (tenant_id, summary["removed"]))
+    summary = {"indexed": [], "unchanged": [], "removed": removed}
 
     for doc_id, title, content, doc_hash in documents:
         if indexed.get(doc_id) == doc_hash:
