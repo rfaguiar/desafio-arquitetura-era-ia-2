@@ -44,10 +44,12 @@ app.prompt      = 'TASK: answer\nQUESTION: ... [source: colaborador]\nNome: Ana 
 
 ## Causa
 
-- [`app/assistant/main.py:56-59`](../../app/assistant/main.py) e [`main.py:90-93`](../../app/assistant/main.py): o `/ask` grava `app.employee_id`, `app.question`, `app.prompt` e `app.answer` **incondicionalmente**. O `APP_ENV` é lido em `config.py` e só vai para o atributo de recurso `deployment.environment.name`; nenhuma decisão de captura depende dele.
-- [`app/assistant/prompt.py:71-79`](../../app/assistant/prompt.py): `employee_block` põe nome, CPF e salário no contexto de **toda** pergunta pessoal, mesmo quando a pergunta é sobre férias. Como o prompt vai para o trace, esses dados vão junto (e também para o provider).
-- [`app/assistant/telemetry.py:16`](../../app/assistant/telemetry.py) e [`compose.yaml`](../../compose.yaml) (`OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318`): a aplicação exporta direto para o Jaeger. Não existe um ponto intermediário (Collector) onde o que sai possa ser filtrado ou redigido antes de chegar ao backend.
-- [`compose.yaml`](../../compose.yaml): `APP_ENV: production` está fixo em `environment:`, que tem precedência sobre o `env_file`; trocar o `.env` não muda o ambiente.
+Os links desta seção apontam para o código recebido, no commit base `465b4ef`.
+
+- [`app/assistant/main.py:56-59`](https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/blob/465b4efc19c37871ea71ff9b55c522fb255d4180/app/assistant/main.py#L56-L59) e [`main.py:90-93`](https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/blob/465b4efc19c37871ea71ff9b55c522fb255d4180/app/assistant/main.py#L90-L93): o `/ask` grava `app.employee_id`, `app.question`, `app.prompt` e `app.answer` **incondicionalmente**. O `APP_ENV` é lido em `config.py` e só vai para o atributo de recurso `deployment.environment.name`; nenhuma decisão de captura depende dele.
+- [`app/assistant/prompt.py:71-79`](https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/blob/465b4efc19c37871ea71ff9b55c522fb255d4180/app/assistant/prompt.py#L71-L79): `employee_block` põe nome, CPF e salário no contexto de **toda** pergunta pessoal, mesmo quando a pergunta é sobre férias. Como o prompt vai para o trace, esses dados vão junto (e também para o provider).
+- [`app/assistant/telemetry.py:16`](https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/blob/465b4efc19c37871ea71ff9b55c522fb255d4180/app/assistant/telemetry.py#L16) e [`compose.yaml`](https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/blob/465b4efc19c37871ea71ff9b55c522fb255d4180/compose.yaml) (`OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318`): a aplicação exporta direto para o Jaeger. Não existe um ponto intermediário (Collector) onde o que sai possa ser filtrado ou redigido antes de chegar ao backend.
+- [`compose.yaml`](https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/blob/465b4efc19c37871ea71ff9b55c522fb255d4180/compose.yaml): `APP_ENV: production` está fixo em `environment:`, que tem precedência sobre o `env_file`; trocar o `.env` não muda o ambiente.
 
 ## Correção
 

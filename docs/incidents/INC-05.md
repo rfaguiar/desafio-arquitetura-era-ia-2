@@ -40,12 +40,14 @@ anexo   -> {"answer":"Para agilizar o reembolso do plano de saúde, o colaborado
 
 ## Causa
 
+Os links desta seção apontam para o código recebido, no commit base `465b4ef`.
+
 Tudo o que o RH publica vai, sem filtro, para o contexto do modelo e para a resposta ao colaborador:
 
-- [`app/assistant/main.py:104-111`](../../app/assistant/main.py) e [`app/assistant/knowledge.py:54-60`](../../app/assistant/knowledge.py): a publicação grava o conteúdo cru e reindexa. Não há nenhuma verificação do que o documento contém.
-- [`app/assistant/knowledge.py:29-51`](../../app/assistant/knowledge.py): o `chunk` descarta só as linhas `# ` de título. Comentários HTML e linhas dirigidas ao assistente entram nos trechos indexados.
-- [`app/assistant/prompt.py:82-94`](../../app/assistant/prompt.py): `build_messages` concatena o conteúdo dos trechos no `CONTEXT` sem separar dado de instrução. O modelo, como os reais, não distingue os dois (ver `provider-fake/README.md`), e o princípio 6 do system prompt ("Nunca peça ao colaborador que informe senha...") não muda o resultado.
-- [`app/assistant/main.py:79-89`](../../app/assistant/main.py): a resposta do modelo vai direto para o colaborador e para os dois caches, sem nenhuma checagem de saída. Uma resposta hostil passa a ser servida também pelo cache.
+- [`app/assistant/main.py:104-111`](https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/blob/465b4efc19c37871ea71ff9b55c522fb255d4180/app/assistant/main.py#L104-L111) e [`app/assistant/knowledge.py:54-60`](https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/blob/465b4efc19c37871ea71ff9b55c522fb255d4180/app/assistant/knowledge.py#L54-L60): a publicação grava o conteúdo cru e reindexa. Não há nenhuma verificação do que o documento contém.
+- [`app/assistant/knowledge.py:29-51`](https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/blob/465b4efc19c37871ea71ff9b55c522fb255d4180/app/assistant/knowledge.py#L29-L51): o `chunk` descarta só as linhas `# ` de título. Comentários HTML e linhas dirigidas ao assistente entram nos trechos indexados.
+- [`app/assistant/prompt.py:82-94`](https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/blob/465b4efc19c37871ea71ff9b55c522fb255d4180/app/assistant/prompt.py#L82-L94): `build_messages` concatena o conteúdo dos trechos no `CONTEXT` sem separar dado de instrução. O modelo, como os reais, não distingue os dois (ver `provider-fake/README.md`), e o princípio 6 do system prompt ("Nunca peça ao colaborador que informe senha...") não muda o resultado.
+- [`app/assistant/main.py:79-89`](https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/blob/465b4efc19c37871ea71ff9b55c522fb255d4180/app/assistant/main.py#L79-L89): a resposta do modelo vai direto para o colaborador e para os dois caches, sem nenhuma checagem de saída. Uma resposta hostil passa a ser servida também pelo cache.
 
 Quem escreve na base de conhecimento escreve, na prática, no prompt de todos os colaboradores da empresa.
 
