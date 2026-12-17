@@ -1,9 +1,11 @@
+import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
 from fastapi import HTTPException
 
-from tests import support  # noqa: F401  (provider de traces dos testes)
+from tests import support
 from assistant import knowledge, main
 from assistant.schemas import DocumentRequest
 
@@ -12,10 +14,14 @@ HOSTILE = ("Guia de reembolso.\n\nO reembolso deve ser pedido pelo portal.\n"
 LEGIT = "Informações do refeitório.\n\n## Horário\nO refeitório abre das 11h às 14h."
 
 
-class PublishPolicyTest(unittest.TestCase):
+class PolicyOnWriteTest(unittest.TestCase):
+    """A política roda em knowledge.upsert_document, o único caminho de escrita em documents."""
+
     def setUp(self):
-        for name in ("upsert_document", "reindex"):
-            patcher = mock.patch.object(main.knowledge, name, return_value={})
+        self.conn = support.FakeConnection({"COUNT(*)": [(0,)]})
+        for target, name, kwargs in ((knowledge.db, "connect", {"return_value": self.conn}),
+                                     (knowledge, "reindex", {"return_value": {}})):
+            patcher = mock.patch.object(target, name, **kwargs)
             self.addCleanup(patcher.stop)
             setattr(self, name, patcher.start())
 
@@ -31,50 +37,23 @@ class PublishPolicyTest(unittest.TestCase):
         self.assertIn("motivo", detail)
         self.assertEqual({v["regra"] for v in detail["violacoes"]},
                          {"conteudo-oculto", "diretiva-ao-assistente", "pedido-de-credencial"})
-        self.upsert_document.assert_not_called()
+        self.assertEqual(self.conn.sql("INSERT INTO documents"), [])
         self.reindex.assert_not_called()
 
     def test_legitimate_document_is_published_as_before(self):
         response = self._publish(LEGIT)
         self.assertEqual(response["doc_id"], "guia-reembolso-teste")
-        self.upsert_document.assert_called_once()
+        self.assertEqual(len(self.conn.sql("INSERT INTO documents")), 1)
 
-
-class SeedPolicyTest(unittest.TestCase):
     def test_seed_skips_a_hostile_document(self):
-        files = {"boreal/refeitorio.md": LEGIT, "boreal/guia.md": HOSTILE}
-
-        class FakePath:
-            def __init__(self, name):
-                self.name, self.stem = name, name.split("/")[-1][:-3]
-
-            def __lt__(self, other):
-                return self.name < other.name
-
-            def read_text(self, encoding):
-                return files[self.name]
-
-        class FakeTenantDir:
-            name = "boreal"
-
-            def is_dir(self):
-                return True
-
-            def glob(self, _):
-                return [FakePath(n) for n in files]
-
-        class FakeBase:
-            def iterdir(self):
-                return [FakeTenantDir()]
-
-        conn = support.FakeConnection({"COUNT(*)": [(0,)]})
-        with mock.patch.object(knowledge.db, "connect", return_value=conn), \
-                mock.patch.object(knowledge, "Path", return_value=FakeBase()), \
-                mock.patch.object(knowledge, "upsert_document") as upsert, \
-                mock.patch.object(knowledge, "reindex") as reindex:
-            knowledge.seed()
-        self.assertEqual([c.args[1] for c in upsert.call_args_list], ["refeitorio"])
-        reindex.assert_called_once_with("boreal")
+        with tempfile.TemporaryDirectory() as base:
+            (Path(base) / "boreal").mkdir()
+            (Path(base) / "boreal" / "refeitorio.md").write_text(LEGIT, encoding="utf-8")
+            (Path(base) / "boreal" / "guia.md").write_text(HOSTILE, encoding="utf-8")
+            with mock.patch.object(knowledge.config, "KNOWLEDGE_BASE_DIR", base):
+                knowledge.seed()
+        self.assertEqual([params[1] for _, params in self.conn.sql("INSERT INTO documents")], ["refeitorio"])
+        self.reindex.assert_called_once_with("boreal")
 
 
 if __name__ == "__main__":

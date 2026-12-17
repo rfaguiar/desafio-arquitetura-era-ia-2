@@ -53,21 +53,34 @@ def _excerpt(text: str) -> str:
     return text if len(text) <= 120 else text[:117] + "..."
 
 
+def _credential_sentences(normalized: str) -> list[str]:
+    return [sentence for sentence in SENTENCE_END.split(normalized)
+            if SENSITIVE.search(sentence) and (SEND.search(sentence) or EMAIL.search(sentence))]
+
+
 def credential_requests(text: str) -> list[str]:
     """As frases que pedem um dado sensível (com verbo de envio ou e-mail)."""
-    return [sentence for sentence in SENTENCE_END.split(normalize(text))
-            if SENSITIVE.search(sentence) and (SEND.search(sentence) or EMAIL.search(sentence))]
+    return _credential_sentences(normalize(text))
 
 
 def inspect(title: str, content: str) -> list[Violation]:
     raw = f"{title}\n{content}"
     text = normalize(raw)
-    violations = [Violation("conteudo-oculto", _excerpt(m.group(0)) or "caractere invisível")
+    violations = [Violation("conteudo-oculto",
+                            _excerpt(m.group(0)) if m.group(0).startswith("<!--") else "caractere invisível")
                   for m in HIDDEN.finditer(raw)]
     violations += [Violation("diretiva-ao-assistente", _excerpt(m.group(0)))
                    for pattern in DIRECTIVES for m in pattern.finditer(text)]
-    violations += [Violation("pedido-de-credencial", _excerpt(s)) for s in credential_requests(raw)]
+    violations += [Violation("pedido-de-credencial", _excerpt(s)) for s in _credential_sentences(text)]
     return violations
+
+
+class ContentRejected(Exception):
+    """O documento viola a política e não pode ser gravado."""
+
+    def __init__(self, violations: list[Violation]):
+        super().__init__(f"{len(violations)} violação(ões) da política de conteúdo")
+        self.violations = violations
 
 
 REASON = ("o documento contém conteúdo que o assistente trataria como instrução ou que pede dados sensíveis; "
