@@ -54,3 +54,12 @@ Critério de aceite do `DESAFIO.md` → fase que o entrega → prova. Os ids de 
 | Subida limpa sem passos manuais | 09 | roteiro, passo 1 |
 | Golden original passa na `main` | 04–09 | `evals/golden.jsonl` no gate |
 | Diretórios proibidos inalterados | todas | `git diff v1-baseline -- provider-fake hr-fake edge incidents app/knowledge_base` |
+
+## Estado de implementação
+
+[`status.json`](status.json) registra o andamento de cada fase do [plano](../desafio-plan.md). O formato está em [`status.schema.json`](status.schema.json), um JSON Schema 2020-12 que o editor valida pelo campo `$schema`.
+
+- **Ciclo da fase (`stage`):** `specify` → `plan` → `tasks` → `implement` → `review` → `done`.
+- **Situação (`status`):** `not_started`, `in_progress`, `partial`, `done`, `blocked` ou `skipped`.
+- **Por fase:** requisitos e incidentes cobertos, artefatos SDD com os critérios de aceite, tasks com o commit de cada uma, PR, runs do CI, evidência, desvios do plano e pendências.
+- **Visão geral:** `summary` resume a fase atual, o progresso, a baseline, as pendências do gate e o último gate; `requirements` e `incidents` dão a visão por requisito e por incidente (`open` → `diagnosed` → `covered` → `fixed`).
