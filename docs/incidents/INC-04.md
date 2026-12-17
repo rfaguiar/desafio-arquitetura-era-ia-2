@@ -43,7 +43,11 @@ O cache de prompt do provider é por **match de prefixo**: a partir de 1.024 tok
 
 ## Correção
 
-ADR: _a preencher na fase 04_.
+ADR: [0003: system prompt com prefixo estável](../adr/0003-system-prompt-com-prefixo-estavel.md).
+
+- [`app/assistant/prompt.py`](../../app/assistant/prompt.py): `system_prompt()` passa a ser `MANUAL` + `Data e hora atual: <iso>` no fim. O modelo continua recebendo a data e a hora em toda chamada.
+- Medido depois da correção: chamada `answer` com `input_tokens=1709` e `cached_tokens=1408`, US$ 0,0016 (antes, US$ 0,0045 com `cached_tokens=0`).
+- Testes unitários: [`app/tests/test_prompt.py`](../../app/tests/test_prompt.py) (`StablePrefixTest`).
 
 ## Itens da suíte
 

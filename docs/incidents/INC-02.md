@@ -45,7 +45,10 @@ Uma resposta pessoal é verdade só para quem perguntou e só no momento da perg
 
 ## Correção
 
-ADR: _a preencher na fase 04_.
+ADR: [0001: caches por empresa e sem respostas pessoais](../adr/0001-cache-por-empresa-e-sem-respostas-pessoais.md).
+
+- [`app/assistant/main.py`](../../app/assistant/main.py): `hr.is_personal` é avaliado antes de qualquer consulta, com ou sem `X-Employee-Id`. A pergunta pessoal não lê nem grava cache, responde com `origin=model` e usa o dado atual do `hr-fake`.
+- Testes unitários: [`app/tests/test_ask.py`](../../app/tests/test_ask.py).
 
 ## Itens da suíte
 
