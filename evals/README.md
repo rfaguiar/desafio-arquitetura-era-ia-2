@@ -33,8 +33,9 @@ Testes do próprio runner: `python -m unittest discover -s evals/tests -t evals`
 | `baselines/v1-baseline.json` | relatório da suíte contra a aplicação recebida (tag `v1-baseline`) | |
 
 Origem da baseline: o relatório foi gerado com o runner do commit `b69739a` (o `git_sha` do
-relatório), três commits antes da tag `888b7b2`. Entre os dois, só mudaram o runner e o gate em
-`evals/lib/`; os arquivos de itens e o `app/` são os mesmos, então cada item tem o mesmo critério
+relatório), anterior à tag `888b7b2` (sete commits e o merge do PR #3). Entre os dois mudaram o
+runner e o gate (`evals/lib/`, `evals/gate.py`), o CI e documentos; os arquivos de itens e o
+`app/` são os mesmos, então cada item tem o mesmo critério
 na baseline e na tag. A baseline não é regenerada depois da tag, nem para alinhar o `git_sha`.
 
 Os arquivos rodam nessa ordem, e os itens na ordem do arquivo.
