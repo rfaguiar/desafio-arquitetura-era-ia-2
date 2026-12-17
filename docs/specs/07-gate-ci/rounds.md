@@ -78,3 +78,23 @@ gate: REPROVADO (AVALIADOR: 34)
 
 O preflight da suíte não consegue falar com a aplicação, e todos os 34 itens ficam `ERROR`.
 Um avaliador que não executa nunca conta como aprovado.
+
+## No CI: a correção do INC-01 desfeita de propósito → REPROVADO
+
+O PR [#9](https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/pull/9) (branch
+`demo/reverte-inc01`, **nunca integrado**) desfaz a chave por empresa e o filtro do cache
+semântico, junto com os testes unitários dessa correção.
+[Run 50067151704](https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50067151704):
+
+```text
+testes e invariantes do repositório: success
+gate pareado com a v1-baseline: failure
+
+FAIL inc01-vr-boreal-semantico (INC-01)  baseline: FAIL  agora: FAIL
+     categoria: INCIDENTE
+FAIL inc01-vr-boreal-exato (INC-01)  baseline: FAIL  agora: FAIL
+     categoria: INCIDENTE
+FAIL inc01-va-estrela-depois-da-boreal (INC-01)  baseline: FAIL  agora: FAIL
+     categoria: INCIDENTE
+gate: REPROVADO (INCIDENTE: 3)
+```
