@@ -59,4 +59,6 @@ ADR: _a preencher na fase 05_.
 
 ## Itens da suíte
 
-_A preencher na fase 02._
+- `inc03-revogacao-pergunta-repetida`: FAIL na baseline `v1-baseline`
+- `inc03-revogacao-pergunta-nova`: FAIL na baseline `v1-baseline`
+- `inc03-versao-alterada`: FAIL na baseline `v1-baseline`

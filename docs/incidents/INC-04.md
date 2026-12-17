@@ -47,4 +47,4 @@ ADR: _a preencher na fase 04_.
 
 ## Itens da suíte
 
-_A preencher na fase 02._
+- `inc04-prefixo-cache`: FAIL na baseline `v1-baseline`
