@@ -1,7 +1,7 @@
 {
   "$schema": "./status.schema.json",
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-17T13:30:00Z",
+  "updated_at": "2026-12-17T13:40:00Z",
   "project": {
     "name": "Vereda RH: do incidente à arquitetura confiável",
     "repository": "rfaguiar/desafio-arquitetura-era-ia-2",
@@ -17,8 +17,8 @@
     }
   },
   "summary": {
-    "current_phase": null,
-    "next_phase": "F5",
+    "current_phase": "F5",
+    "next_phase": "F6",
     "phases_total": 10,
     "phases_done": 5,
     "progress_percent": 50,
@@ -36,8 +36,8 @@
     "fixed_incidents": ["INC-01", "INC-02", "INC-04", "INC-06"],
     "last_gate": {
       "result": "APROVADO",
-      "ref": "feature/cache-inc01-inc02-inc04@9a77391",
-      "ci_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50060216382",
+      "ref": "main@8250ce0",
+      "ci_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50060935542",
       "checked_at": "2026-12-17T13:30:00Z"
     }
   },
@@ -287,13 +287,13 @@
         { "id": "T3", "title": "data e hora no fim do system prompt (INC-04)", "status": "done", "tdd": "red-green", "commit": "a2ca95d" },
         { "id": "T4", "title": "ADR 0001 e 0003; correção em docs/incidents", "status": "done", "tdd": "docs", "commit": "f5386bb" },
         { "id": "T5", "title": "Simplificação pós-revisão (/simplify)", "status": "done", "tdd": "red-green", "commit": "9a77391" },
-        { "id": "T6", "title": "status.json da fase", "status": "done", "tdd": "docs", "commit": null, "notes": "Commit desta atualização." }
+        { "id": "T6", "title": "status.json da fase", "status": "done", "tdd": "docs", "commit": "9d084bc" }
       ],
       "deliverables": ["app/assistant/cache.py", "app/assistant/db.py", "app/assistant/main.py", "app/assistant/prompt.py", "app/tests/test_cache.py", "app/tests/test_ask.py", "app/tests/test_prompt.py", "evals/pending-incidents.json"],
       "adrs": ["docs/adr/0001-cache-por-empresa-e-sem-respostas-pessoais.md", "docs/adr/0003-system-prompt-com-prefixo-estavel.md"],
       "suite_items_added": [],
-      "pull_request": { "number": 6, "url": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/pull/6", "state": "open" },
-      "ci": { "pr_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50060216382", "main_run": null, "result": "success" },
+      "pull_request": { "number": 6, "url": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/pull/6", "state": "merged", "merged_at": "2026-12-17T13:12:15Z", "merge_commit": "8250ce0" },
+      "ci": { "pr_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50060216382", "main_run": "https://github.com/rfaguiar/desafio-arquitetura-era-ia-2/actions/runs/50060935542", "result": "success" },
       "evidence": [
         "Gate APROVADO em ambiente limpo: 25 PASS, 8 PENDENTE (INC-03, INC-05), 0 REGRESSÃO; golden 11/11",
         "/admin/calls: chamada answer com input_tokens=1709 e cached_tokens=1408 (v1: 0); custo US$ 0,0016 contra US$ 0,0045",
@@ -304,12 +304,22 @@
     },
     {
       "id": "F5", "name": "Índice acompanha os documentos", "branch": "feature/indice-inc03",
-      "status": "not_started", "stage": "specify",
+      "status": "in_progress", "stage": "implement",
       "goal": "reindex remove trechos órfãos de forma transacional e invalida os caches do tenant.",
       "plan_section": "docs/desafio-plan.md › Fase 5",
       "requirements": ["REQ-5", "REQ-8"], "incidents": ["INC-03"], "depends_on": ["F4"],
-      "started_at": null, "completed_at": null,
-      "spec": null,
+      "started_at": "2026-12-17T13:40:00Z", "completed_at": null,
+      "spec": {
+        "spec": "docs/specs/05-indice-inc03/spec.md",
+        "plan": "docs/specs/05-indice-inc03/plan.md",
+        "tasks": "docs/specs/05-indice-inc03/tasks.md",
+        "acceptance_criteria": [
+          { "id": "R-1", "description": "Documento removido não é citado nem repetido, pergunta nova ou já feita", "status": "not_started" },
+          { "id": "R-2", "description": "Versão alterada substitui a anterior, inclusive para pergunta já feita", "status": "not_started" },
+          { "id": "R-3", "description": "Reindex idempotente, sem trecho velho", "status": "not_started" },
+          { "id": "R-4", "description": "Contrato das rotas de documentos inalterado", "status": "not_started" }
+        ]
+      },
       "tasks": [
         { "id": "T1", "title": "reindex remove órfãos, idempotente", "status": "not_started", "tdd": "red-green", "commit": null },
         { "id": "T2", "title": "invalidação dos caches do tenant", "status": "not_started", "tdd": "red-green", "commit": null },
