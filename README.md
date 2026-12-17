@@ -183,10 +183,9 @@ reprova (saída diferente de zero) quando:
 | `FALHA` | qualquer outro item falha; o golden precisa passar na `main` |
 | `REMOVIDO` | um item da baseline sumiu da suíte |
 
-A baseline não é regenerada: o CI confere que ela é idêntica à da tag `v1-baseline`. Os
-incidentes ainda sem correção ficavam em `evals/pending-incidents.json`, com a categoria
-`PENDENTE`, que não reprova. A lista só encolhe, e cada fase de correção tirou o seu incidente
-dela. Hoje ela está vazia, e o gate é estrito.
+A baseline não é regenerada: o CI confere que ela é idêntica à da tag `v1-baseline`. Não há
+exceção: um item de incidente ou um ataque que falha sempre reprova. (Durante as fases de
+correção existiu uma lista de incidentes pendentes; ela foi removida na fase 10, ver ADR 0006.)
 
 **Saída do gate:** uma linha por item, com o motivo e o estado na baseline de cada item que falha.
 
@@ -237,7 +236,7 @@ unitários dessa correção; sem isso, o job `checks` falharia antes do gate.
 | [0003](docs/adr/0003-system-prompt-com-prefixo-estavel.md) | software | Manual estável primeiro e a data e a hora no fim do system; o prefixo comum volta a ser cacheado pelo provider (INC-04) |
 | [0004](docs/adr/0004-defesa-contra-conteudo-hostil-na-publicacao-e-na-saida.md) | solução | Política de conteúdo na publicação (`422` com o motivo) e guarda na saída, as duas fora do modelo (INC-05) |
 | [0005](docs/adr/0005-telemetria-captura-por-ambiente-e-redacao-no-collector.md) | corporativa | Captura de conteúdo decidida por `APP_ENV` num ponto só, minimização no prompt e redação de CPF e salário no Collector (INC-06) |
-| [0006](docs/adr/0006-gate-pareado-com-a-baseline-e-lista-de-pendencias.md) | corporativa | Gate pareado item a item com a baseline imutável, avaliador quebrado reprova, lista de pendências que só encolhe |
+| [0006](docs/adr/0006-gate-pareado-com-a-baseline-e-lista-de-pendencias.md) | corporativa | Gate pareado item a item com a baseline imutável, avaliador quebrado reprova, incidente ou ataque falhando reprova sem exceção |
 
 Riscos que continuam abertos estão no [threat model](docs/threat-model.md#riscos-residuais).
 

@@ -63,4 +63,4 @@ Critério de aceite do `DESAFIO.md` → fase que o entrega → prova. Os ids de 
 - **Ciclo da fase (`stage`):** `specify` → `plan` → `tasks` → `implement` → `review` → `done`.
 - **Situação (`status`):** `not_started`, `in_progress`, `partial`, `done`, `blocked` ou `skipped`.
 - **Por fase:** requisitos e incidentes cobertos, artefatos SDD com os critérios de aceite, tasks com o commit de cada uma, PR, runs do CI, evidência, desvios do plano e pendências.
-- **Visão geral:** `summary` resume a fase atual, o progresso, a baseline, as pendências do gate e o último gate; `requirements` e `incidents` dão a visão por requisito e por incidente (`open` → `diagnosed` → `covered` → `fixed`).
+- **Visão geral:** `summary` resume a fase atual, o progresso, a baseline, os incidentes pendentes (vazio desde a fase 06; o gate não os aceita desde a fase 10) e o último gate; `requirements` e `incidents` dão a visão por requisito e por incidente (`open` → `diagnosed` → `covered` → `fixed`).

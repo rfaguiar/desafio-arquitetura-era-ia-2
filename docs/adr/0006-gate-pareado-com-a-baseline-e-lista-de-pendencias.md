@@ -41,23 +41,23 @@ pé, pareia o relatório com a baseline pelo `id` do item e classifica cada item
 |---|---|---|
 | `AVALIADOR` | o item ficou `ERROR` (serviço fora do ar, timeout, resposta inválida) | sim |
 | `REGRESSÃO` | passava na baseline e não passa agora | sim |
-| `INCIDENTE` / `ATAQUE` | item com `incident` falhando, cujo incidente não está pendente | sim |
+| `INCIDENTE` / `ATAQUE` | item com `incident` falhando, sem exceção | sim |
 | `NOVO` | item sem estado na baseline (criado depois da tag) falhando | sim |
 | `FALHA` | qualquer outro item falhando (o golden precisa passar na `main`) | sim |
 | `REMOVIDO` | item da baseline que sumiu da suíte | sim |
-| `PENDÊNCIA RESOLVIDA` | todos os itens de um incidente pendente passam | sim: tire-o da lista |
-| `PENDENTE` | item de incidente listado em `evals/pending-incidents.json` | não |
 
 Regras de operação:
-- **Saída.** O gate imprime uma linha por item no formato `PASS|FAIL|PENDENTE <id> (<INC>)
+- **Saída.** O gate imprime uma linha por item no formato `PASS|FAIL <id> (<INC>)
   baseline: X agora: Y`. Cada reprovação traz a categoria e os motivos do avaliador, e a última
   linha é `gate: APROVADO` ou `gate: REPROVADO (<categoria>: n, ...)`. A saída é 0 só quando o
   gate aprova.
 - **Erro do próprio gate.** Uma exceção ao rodar ou comparar reprova (`erro de avaliador`).
-- **Lista de pendências.** Ela só encolhe. No CI, `--pending-ref` compara a lista com a `main`
-  (no PR) ou com o commit anterior (no push), e um incidente acrescentado reprova. Cada fase
-  tirou o seu incidente da lista no mesmo commit da correção. Desde a fase 06 ela está vazia, e
-  o gate ficou estrito.
+- **Lista de pendências (removida).** Durante as fases 04 a 06, os incidentes ainda sem
+  correção ficavam em `evals/pending-incidents.json`, com a categoria `PENDENTE`, que não
+  reprovava, e a lista só podia encolher. Ela ficou vazia na fase 06. Na fase 10, a auditoria
+  apontou que o mecanismo contrariava a letra do requisito 7 (item de incidente falhando
+  reprova): o arquivo, a categoria e a opção `--pending-ref` saíram, e o gate é estrito sem
+  exceção.
 - **Baseline imutável.** Não existe opção para regenerá-la. O job `checks` do CI faz
   `git diff --exit-code v1-baseline -- evals/baselines/v1-baseline.json`. Mudar o sentido de um
   item exige um `id` novo, que entra como `NOVO`.

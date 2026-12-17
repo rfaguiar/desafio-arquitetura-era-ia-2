@@ -73,13 +73,7 @@ jobs:
 
       - name: Gate
         run: |
-          # A lista de pendências só pode encolher: compara com a main (PR) ou com o commit anterior (push).
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            REF="origin/${{ github.base_ref }}"
-          else
-            REF="HEAD^1"
-          fi
-          python evals/gate.py --out evals/reports/gate-report.json --pending-ref "$REF"
+          python evals/gate.py --out evals/reports/gate-report.json
 
       - name: Relatório da suíte
         if: always()
