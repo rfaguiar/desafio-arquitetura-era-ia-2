@@ -24,6 +24,7 @@ O plano geral está em [`../desafio-plan.md`](../desafio-plan.md). As regras de 
 | 07 | `feature/gate-ci` | Req. 7 |
 | 08 | `feature/decisoes-docs` | Req. 8 e README |
 | 09 | `fix/verificacao-final` | Roteiro do avaliador completo |
+| 10 | `fix/achados-auditoria` | Achados da auditoria contra o DESAFIO (Req. 1, 3, 6, 7 e 8) |
 
 ## Matriz de rastreabilidade
 

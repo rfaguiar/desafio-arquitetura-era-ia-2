@@ -1,7 +1,7 @@
 {
   "$schema": "./status.schema.json",
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-17T14:49:40Z",
+  "updated_at": "2026-12-17T16:11:45Z",
   "project": {
     "name": "Vereda RH: do incidente à arquitetura confiável",
     "repository": "rfaguiar/desafio-arquitetura-era-ia-2",
@@ -17,11 +17,11 @@
     }
   },
   "summary": {
-    "current_phase": null,
+    "current_phase": "F10",
     "next_phase": null,
-    "phases_total": 10,
+    "phases_total": 11,
     "phases_done": 10,
-    "progress_percent": 100,
+    "progress_percent": 91,
     "baseline": {
       "tag": "v1-baseline",
       "commit": "888b7b2",
@@ -501,6 +501,54 @@
         "Passo 9: run 50068108634 success, run 50067151704 failure, PR #9 OPEN e não integrado"
       ],
       "deviations": ["Sem divergência no roteiro: a branch é feature/verificacao-final, sem fix/*.", "Passos 2 a 6 executados com Python (urllib) em vez de curl: no Git Bash do Windows o curl corrompe os acentos."],
+      "open_items": []
+    },
+    {
+      "id": "F10", "name": "Correção dos achados da auditoria", "branch": "fix/achados-auditoria",
+      "status": "in_progress", "stage": "implement",
+      "goal": "Corrigir, em TDD e um commit por achado, os desvios e fragilidades registrados na auditoria da main@2576de0 contra o DESAFIO.md.",
+      "plan_section": "docs/specs/10-achados-auditoria/plan.md",
+      "requirements": ["REQ-1", "REQ-3", "REQ-6", "REQ-7", "REQ-8"], "incidents": ["INC-05", "INC-06"], "depends_on": ["F9"],
+      "started_at": "2026-12-17T16:11:45Z", "completed_at": null,
+      "spec": {
+        "spec": "docs/specs/10-achados-auditoria/spec.md",
+        "plan": "docs/specs/10-achados-auditoria/plan.md",
+        "tasks": "docs/specs/10-achados-auditoria/tasks.md",
+        "acceptance_criteria": [
+          { "id": "R-1", "description": "Pergunta pessoal com spans de cache (app.cache.skipped=personal)", "status": "not_started" },
+          { "id": "R-2", "description": "Workflow em todo push e pull request", "status": "not_started" },
+          { "id": "R-3", "description": "Collector redige salary e remuneração", "status": "not_started" },
+          { "id": "R-4", "description": "Collector redige recurso, nome e status do span", "status": "not_started" },
+          { "id": "R-5", "description": "Política aceita frases legítimas de RH e recusa os ataques", "status": "not_started" },
+          { "id": "R-6", "description": "ADR 0004 fiel ao código sobre e-mail", "status": "not_started" },
+          { "id": "R-7", "description": "Gate sem lista de pendências", "status": "not_started" },
+          { "id": "R-8", "description": "Causa dos incidentes com permalinks para 465b4ef", "status": "not_started" },
+          { "id": "R-9", "description": "CI confere o INC-06 em development", "status": "not_started" },
+          { "id": "R-10", "description": "Traces do item são só os gerados por ele", "status": "not_started" },
+          { "id": "R-11", "description": "Endpoint OTLP padrão é o Collector", "status": "not_started" },
+          { "id": "R-12", "description": "README com a run atual e nota da origem da baseline", "status": "not_started" }
+        ]
+      },
+      "tasks": [
+        { "id": "T0", "title": "spec, plan e tasks; F10 aberta no status", "status": "done", "tdd": "docs", "commit_message": "docs(specs): especifica a fase 10 de correção dos achados" },
+        { "id": "T1", "title": "span de cache na pergunta pessoal (achado 1)", "status": "not_started", "tdd": "red-green" },
+        { "id": "T2", "title": "workflow em todo push e pull request (achado 2)", "status": "not_started", "tdd": "chore" },
+        { "id": "T3", "title": "Collector redige salary e remuneração (achado 3)", "status": "not_started", "tdd": "red-green" },
+        { "id": "T4", "title": "Collector redige recurso, nome e status (achado 10)", "status": "not_started", "tdd": "red-green" },
+        { "id": "T5", "title": "política sem falsos positivos de RH (achado 4)", "status": "not_started", "tdd": "red-green" },
+        { "id": "T6", "title": "ADR 0004 sobre e-mail (achado 6)", "status": "not_started", "tdd": "docs" },
+        { "id": "T7", "title": "gate sem lista de pendências (achado 5)", "status": "not_started", "tdd": "red-green" },
+        { "id": "T8", "title": "permalinks na causa dos incidentes (achado 7)", "status": "not_started", "tdd": "docs" },
+        { "id": "T9", "title": "INC-06 em development no CI (achado 8)", "status": "not_started", "tdd": "red-green" },
+        { "id": "T10", "title": "traces do item só os dele (achado 9)", "status": "not_started", "tdd": "red-green" },
+        { "id": "T11", "title": "endpoint OTLP padrão no Collector (achado 10)", "status": "not_started", "tdd": "red-green" },
+        { "id": "T12", "title": "README com a run atual e origem da baseline (achado 10)", "status": "not_started", "tdd": "docs" },
+        { "id": "T13", "title": "status.json da fase", "status": "not_started", "tdd": "docs" }
+      ],
+      "deliverables": ["docs/specs/10-achados-auditoria/spec.md"], "adrs": [], "suite_items_added": [],
+      "pull_request": null,
+      "evidence": [],
+      "deviations": [],
       "open_items": []
     }
   ]
